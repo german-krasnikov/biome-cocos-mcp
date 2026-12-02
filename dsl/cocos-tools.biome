@@ -36,7 +36,7 @@ TOOL get_asset_info ASSETS RO "Inspect a specific asset by URL or UUID."
   ARG asset_url str "Asset DB URL or UUID"
 END
 
-TOOL open_scene SCENE RW "Open an existing scene after saving pending edits."
+TOOL open_scene SCENE RW "Open a scene when the active scene has no unsaved changes."
   FORWARD
   LEVEL ALWAYS
   ARG asset_url str "Scene Asset DB URL or UUID"

@@ -81,7 +81,7 @@ def register_all(mcp, bridge) -> None:
         return await call_editor(bridge, 'get_asset_info', {'asset_url': asset_url})
 
     @mcp.tool(
-        description='Open an existing scene after saving pending edits.',
+        description='Open a scene when the active scene has no unsaved changes.',
         annotations=ToolAnnotations(
             readOnlyHint=False,
             destructiveHint=True,

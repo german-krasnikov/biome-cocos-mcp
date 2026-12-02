@@ -39,7 +39,10 @@ async def assert_fixture_reads(session, main, other):
     assert {main, other} <= {asset["url"] for asset in assets["assets"]}
     main_info = await call(session, "get_asset_info", asset_url=main)
     assert main_info["url"] == main and main_info["type"] == "cc.SceneAsset"
-    opened = await call(session, "open_scene", asset_url=main)
+    main_by_uuid = await call(session, "get_asset_info", asset_url=main_info["uuid"])
+    assert main_by_uuid == main_info
+    opened = await call(session, "open_scene", asset_url=main_info["uuid"])
+    assert opened["url"] == main
     tree = await call(session, "get_scene_tree", depth=0)
     assert tree["scene_uuid"] == opened["uuid"] == main_info["uuid"]
     assert tree["root"]["children"] == []
