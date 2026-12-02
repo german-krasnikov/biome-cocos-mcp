@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-from cocos_mcp.tools._generated_catalog import TOOL_SPECS
+from cocos_mcp.tools._generated_catalog import TOOL_DOMAINS
 
 
 async def exercise_catalog(session):
@@ -36,7 +36,8 @@ async def exercise_catalog(session):
                 process.stdin.write((json.dumps(reply) + "\n").encode())
                 await process.stdin.drain()
             assert await process.wait() == 0
-            assert seen == set(TOOL_SPECS)
+            expected = {name for name, domain in TOOL_DOMAINS.items() if domain != "world"}
+            assert seen == expected, {"missing": sorted(expected - seen), "unexpected": sorted(seen - expected)}
             print(f"Verified {len(seen)} public tools via MCP stdio")
     finally:
         if process.returncode is None:

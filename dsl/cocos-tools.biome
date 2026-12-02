@@ -12,6 +12,10 @@ TOOL get_scene_tree SCENE RO "Inspect the active scene hierarchy."
   FUNC get_tree
   LEVEL ALWAYS
   ARG depth int DEFAULT 3 "Maximum depth from the root (0 returns only the root)"
+  ARG format str DEFAULT 'json' "json, text, or summary"
+  ARG root_id str DEFAULT '' "Subtree root UUID; empty selects the scene"
+  ARG max_nodes int DEFAULT 1000 "Maximum number of rows (1-1000)"
+  ARG include_ids bool DEFAULT False "Include UUIDs in compact text"
 END
 
 TOOL find_nodes SCENE RO "Find nodes by a glob matching their names."

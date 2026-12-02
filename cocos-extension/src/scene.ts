@@ -1,7 +1,7 @@
 /// <reference types="@cocos/creator-types/editor" />
 /// <reference types="@cocos/creator-types/engine" />
 
-import type { CCObject, Director, Node } from 'cc';
+import type { CCObject, Node } from 'cc';
 import { CommandError } from './command-error';
 
 const BUILD_ID = '__BIOME_EMBEDDED_BUILD_ID__';
@@ -22,29 +22,54 @@ function visible(node: Node): boolean {
     return !flags || !(node.hideFlags & (flags.DontSave | flags.HideInHierarchy));
 }
 
-function tree(scene: Node, depth: number) {
-    if (!Number.isInteger(depth) || depth < 0 || depth > MAX_DEPTH) {
-        throw new CommandError('invalid_argument', `depth must be between 0 and ${MAX_DEPTH}`);
+function tree(scene: Node, args: Record<string, unknown>) {
+    const depth = args.depth as number;
+    const limit = (args.max_nodes ?? MAX_RESULTS) as number;
+    const format = args.format ?? 'json';
+    if (!Number.isInteger(depth) || depth < 0 || depth > MAX_DEPTH ||
+        !Number.isInteger(limit) || limit < 1 || limit > MAX_RESULTS) {
+        throw new CommandError('invalid_argument', `depth must be 0–${MAX_DEPTH}, max_nodes 1–${MAX_RESULTS}`);
     }
-    let remaining = MAX_RESULTS;
-    let truncated = false;
-    function subtree(node: Node, levels: number): TreeNode {
-        remaining--;
-        const children: TreeNode[] = [];
-        if (levels) {
-            for (const child of node.children) {
-                if (!visible(child)) continue;
-                if (!remaining) {
-                    truncated = true;
-                    break;
-                }
-                children.push(subtree(child, levels - 1));
-            }
+    if (!['text', 'summary', 'json'].includes(String(format))) {
+        throw new CommandError('invalid_argument', 'format must be json, text or summary');
+    }
+    let start = scene;
+    if (args.root_id && args.root_id !== scene.uuid) {
+        let match: Node | undefined;
+        for (const { node } of walk(scene)) {
+            if (node.uuid === args.root_id) { match = node; break; }
         }
-        return { uuid: node.uuid, name: node.name, active: node.active, children };
+        if (!match) throw new CommandError('not_found', 'Tree root is absent from the active scene');
+        start = match;
     }
-    const root = subtree(scene, depth);
-    return { scene_uuid: scene.uuid, name: scene.name, root, truncated };
+    let count = 0;
+    let truncated = false;
+    let depthLimited = false;
+    const lines: string[] = [];
+    function visit(node: Node, level: number): TreeNode | undefined {
+        count++;
+        const children: TreeNode[] = [];
+        if (format === 'text') {
+            const name = JSON.stringify(node.name).slice(1, -1);
+            const types = (node.components ?? []).map(component => component.constructor.name).join(',');
+            lines.push('  '.repeat(level) + name + (node.active ? '' : '!') +
+                (types ? ` [${types}]` : '') + (args.include_ids ? ` @${node.uuid}` : ''));
+        }
+        for (const child of node.children) {
+            if (!visible(child)) continue;
+            if (level === depth) { depthLimited = true; break; }
+            if (count === limit) { truncated = true; break; }
+            const result = visit(child, level + 1);
+            if (result) children.push(result);
+        }
+        if (format === 'json') return { uuid: node.uuid, name: node.name, active: node.active, children };
+    }
+    const root = visit(start, 0);
+    if (format === 'json') return { scene_uuid: scene.uuid, name: scene.name, root, truncated };
+    const suffix = [truncated ? 'node limit' : '', depthLimited ? 'depth limit' : ''].filter(Boolean).join(', ');
+    if (format === 'summary') lines.push(`${count} nodes in view`);
+    if (suffix) lines.push(`… ${suffix}`);
+    return { format, text: lines.join('\n'), count, truncated: truncated || depthLimited };
 }
 
 function matchesGlob(name: string, pattern: string[]): boolean {
@@ -121,7 +146,7 @@ export function sceneCommand(scene: Node | null, command: string, args: Record<s
     }
     if (!scene) throw new CommandError('not_ready', 'No active scene in Creator');
     switch (command) {
-        case 'get_scene_tree': return tree(scene, args.depth as number);
+        case 'get_scene_tree': return tree(scene, args);
         case 'find_nodes': return find(scene, args.pattern as string);
         case 'get_node_properties': return properties(scene, args.node_uuid as string);
         default: throw new CommandError('unknown_command', `Unknown scene command: ${command}`);
@@ -131,7 +156,8 @@ export function sceneCommand(scene: Node | null, command: string, args: Record<s
 export const methods = {
     async dispatch(command: string, args: Record<string, unknown>) {
         try {
-            const { director } = require('cc') as { director: Director };
+            const cc = require('cc') as typeof import('cc');
+            const { director } = cc;
             const root = director.getScene();
             if (command.startsWith('editor:')) {
                 const { editorExtraSceneCommand } = require('./editor-extra-scene') as typeof import('./editor-extra-scene');
@@ -141,6 +167,10 @@ export const methods = {
             if (root && command.startsWith('media:')) {
                 const { mediaSceneCommand } = require('./media-scene') as typeof import('./media-scene');
                 return { result: await mediaSceneCommand(root, command, args) };
+            }
+            if (root && command.startsWith('world:')) {
+                const { worldSceneCommand } = require('./world-scene') as typeof import('./world-scene');
+                return { result: await worldSceneCommand(root, command.slice('world:'.length), args, cc) };
             }
             if (root && command.startsWith('sceneextra:')) {
                 const { sceneExtraCommand } = require('./scene-extra') as typeof import('./scene-extra');

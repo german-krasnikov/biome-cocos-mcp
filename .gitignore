@@ -53,3 +53,10 @@ test-project/local/
 test-project/temp/
 test-project/profiles/
 test-project/settings/v2/packages/information.json
+
+# Per-project state for the standalone 3D fixture
+test-project-3d/library/
+test-project-3d/local/
+test-project-3d/temp/
+test-project-3d/profiles/
+test-project-3d/settings/v2/packages/information.json

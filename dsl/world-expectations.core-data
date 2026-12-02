@@ -1,0 +1,8 @@
+TOOL {id: create_primitive_3d effect: RW args: [{name: name type: string} {name: primitive type: string default: "box"} {name: parent_uuid type: string default: ""} {name: size type: any default: null} {name: color type: any default: null}]}
+TOOL {id: get_camera_3d effect: RO args: [{name: node_uuid type: string}]}
+TOOL {id: set_camera_3d effect: RW_IDEM args: [{name: node_uuid type: string} {name: settings type: dict}]}
+TOOL {id: get_light_3d effect: RO args: [{name: node_uuid type: string}]}
+TOOL {id: set_light_3d effect: RW_IDEM args: [{name: node_uuid type: string} {name: settings type: dict}]}
+TOOL {id: get_mesh_bounds_3d effect: RO args: [{name: node_uuid type: string}]}
+TOOL {id: project_world_to_screen_3d effect: RO args: [{name: camera_uuid type: string} {name: point type: list}]}
+TOOL {id: pick_scene_3d effect: RO args: [{name: camera_uuid type: string} {name: x type: float} {name: y type: float}]}

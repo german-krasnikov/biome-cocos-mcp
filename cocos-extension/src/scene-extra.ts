@@ -50,7 +50,7 @@ function visibleChildren(node: Node): readonly Node[] {
     return node.children.filter(visible);
 }
 
-function* walk(root: Node, maxDepth = Infinity): Generator<{ node: Node; depth: number }> {
+export function* walk(root: Node, maxDepth = Infinity): Generator<{ node: Node; depth: number }> {
     const stack = [{ node: root, depth: 0 }];
     let visited = 0;
     while (stack.length) {
@@ -65,7 +65,7 @@ function* walk(root: Node, maxDepth = Infinity): Generator<{ node: Node; depth: 
     }
 }
 
-function lookup(root: Node, uuid: unknown): Node {
+export function lookup(root: Node, uuid: unknown): Node {
     const id = stringArg(uuid, 'node_uuid');
     for (const { node } of walk(root)) if (node.uuid === id) return node;
     throw new CommandError('not_found', `Node ${id} is absent from the active scene`);

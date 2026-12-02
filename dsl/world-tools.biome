@@ -1,0 +1,66 @@
+SURFACE tools
+
+TOOL create_primitive_3d SCENE RW "Create a Cocos 3D primitive with a persistent mesh and material. Requested dimensions are applied as local scale."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG name str "New node name"
+  ARG primitive str DEFAULT 'box' "Shape: box, sphere, plane, cylinder or cone"
+  ARG parent_uuid str DEFAULT '' "Parent node UUID, or empty for the scene root"
+  ARG size Any DEFAULT None "Local XYZ dimensions as three positive numbers, or null for native size. Plane dimensions use X and Z."
+  ARG color Any DEFAULT None "RGBA byte array for a new project material, or null for the built-in material"
+END
+
+TOOL get_camera_3d SCENE RO "Inspect a node's Cocos Camera component and render target dimensions."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID hosting a Camera component"
+END
+
+TOOL set_camera_3d SCENE RW_IDEM "Update Cocos Camera settings in one Creator undo recording."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID hosting a Camera component"
+  ARG settings dict "Fields: projection (perspective or orthographic), fov, ortho_height, near, far, priority, visibility"
+END
+
+TOOL get_light_3d SCENE RO "Inspect a node's Cocos light component, including native intensity and applicable range or spot angle."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID hosting a supported light component"
+END
+
+TOOL set_light_3d SCENE RW_IDEM "Update a Cocos light component in one Creator undo recording."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID hosting a supported light component"
+  ARG settings dict "Fields: color (RGBA bytes), intensity (illuminance or luminance), range, spot_angle (degrees)"
+END
+
+TOOL get_mesh_bounds_3d SCENE RO "Return mesh asset bounds in local space and the transformed scene-space axis-aligned bounds."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID hosting a MeshRenderer"
+END
+
+TOOL project_world_to_screen_3d SCENE RO "Project a world-space point into bottom-left-origin render target pixels using a scene camera."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG camera_uuid str "Node UUID hosting the Camera component"
+  ARG point list "World-space XYZ array"
+END
+
+TOOL pick_scene_3d SCENE RO "Raycast rendered mesh triangles using bottom-left-origin render target pixels and return the nearest visible mesh hit."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG camera_uuid str "Node UUID hosting the Camera component"
+  ARG x float "Render target X pixel"
+  ARG y float "Render target Y pixel"
+END

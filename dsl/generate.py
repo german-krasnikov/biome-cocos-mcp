@@ -142,12 +142,18 @@ def main() -> int:
     ]))
     specs = project_specs(tools, interfaces)
     verify_expectations(specs, fixtures)
+    domains = {tool["name"]: tool["domain"] for tool in tools}
     outputs = {
-        PYTHON / "_generated_catalog.py": f"# {HEADER}\n\nTOOL_SPECS = {pformat(specs, sort_dicts=False)}\n",
+        PYTHON / "_generated_catalog.py": (
+            f"# {HEADER}\n\n"
+            f"TOOL_DOMAINS = {pformat(domains, sort_dicts=False)}\n\n"
+            f"TOOL_SPECS = {pformat(specs, sort_dicts=False)}\n"
+        ),
         PYTHON / "_generated_server.py": generate_server(tools),
         TYPESCRIPT / "tool-specs.ts": (
             f"// {HEADER}\n\nexport const TOOL_SPECS = {json.dumps(specs, indent=2)} as const;\n"
             "export type ToolName = keyof typeof TOOL_SPECS;\n"
+            f"export const TOOL_DOMAINS = {json.dumps(domains, indent=2)} as const;\n"
         ),
     }
     policies = [DSL / "batch-properties.core-data", DSL / "editor-policy.core-data"]

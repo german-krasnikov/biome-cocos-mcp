@@ -1,0 +1,446 @@
+[
+  {
+    "__type__": "cc.SceneAsset",
+    "_name": "Observatory",
+    "scene": {
+      "__id__": 1
+    }
+  },
+  {
+    "__type__": "cc.Scene",
+    "_name": "Observatory",
+    "_children": [
+      {
+        "__id__": 3
+      },
+      {
+        "__id__": 5
+      },
+      {
+        "__id__": 7
+      },
+      {
+        "__id__": 9
+      },
+      {
+        "__id__": 14
+      }
+    ],
+    "_active": true,
+    "_components": [],
+    "_id": "6183a64d-ce30-557e-8a2d-9bca9c64d1fc",
+    "_globals": {
+      "__id__": 2
+    }
+  },
+  {
+    "__type__": "cc.SceneGlobals"
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "SurveyCamera",
+    "_parent": {
+      "__id__": 1
+    },
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 4
+      }
+    ],
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 3.8,
+      "z": 11
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": -0.12186934340514748,
+      "y": 0,
+      "z": 0,
+      "w": 0.992546151641322
+    },
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": -14,
+      "y": 0,
+      "z": 0
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_layer": 1073741824,
+    "_mobility": 0,
+    "_id": "4cf75eea-b22f-5718-ae50-3948eb445b85"
+  },
+  {
+    "__type__": "cc.Camera",
+    "node": {
+      "__id__": 3
+    },
+    "_enabled": true,
+    "_id": "0e304906-180f-520a-8a45-d0076c3c8e7b",
+    "_projection": 1,
+    "_priority": 0,
+    "_fov": 48,
+    "_near": 0.1,
+    "_far": 200,
+    "_clearFlags": 7,
+    "_color": {
+      "__type__": "cc.Color",
+      "r": 23,
+      "g": 38,
+      "b": 53,
+      "a": 255
+    },
+    "_visibility": 1820327937
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "KeyLight",
+    "_parent": {
+      "__id__": 1
+    },
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 6
+      }
+    ],
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 6,
+      "z": 3
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": -0.42261826174069944,
+      "y": 0,
+      "z": 0,
+      "w": 0.9063077870366499
+    },
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": -50,
+      "y": 0,
+      "z": 0
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_layer": 1073741824,
+    "_mobility": 0,
+    "_id": "9f8fe316-e80f-5b29-8f49-39a9dbd15306"
+  },
+  {
+    "__type__": "cc.DirectionalLight",
+    "node": {
+      "__id__": 5
+    },
+    "_enabled": true,
+    "_id": "98c5a9b8-e61a-528e-9433-225e50cb3e8d",
+    "_color": {
+      "__type__": "cc.Color",
+      "r": 255,
+      "g": 235,
+      "b": 207,
+      "a": 255
+    },
+    "_illuminance": 80000
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "Platform",
+    "_parent": {
+      "__id__": 1
+    },
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 8
+      }
+    ],
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": -0.25,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0.0,
+      "y": 0,
+      "z": 0,
+      "w": 1.0
+    },
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 12,
+      "y": 0.5,
+      "z": 8
+    },
+    "_layer": 1073741824,
+    "_mobility": 0,
+    "_id": "d4445b39-d174-54a7-922a-faf66fe98339"
+  },
+  {
+    "__type__": "cc.MeshRenderer",
+    "node": {
+      "__id__": 7
+    },
+    "_enabled": true,
+    "_id": "1f21d457-91ef-57f3-9baf-276aa6b6012c",
+    "_mesh": {
+      "__uuid__": "1263d74c-8167-4928-91a6-4e2672411f47@a804a",
+      "__expectedType__": "cc.Mesh"
+    },
+    "_materials": [
+      {
+        "__uuid__": "8f699ce0-ce53-588d-b253-821251755d80",
+        "__expectedType__": "cc.Material"
+      }
+    ]
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "SignalTower",
+    "_parent": {
+      "__id__": 1
+    },
+    "_children": [
+      {
+        "__id__": 10
+      },
+      {
+        "__id__": 12
+      }
+    ],
+    "_active": true,
+    "_components": [],
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": -1.5,
+      "y": 0,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0.0,
+      "y": 0,
+      "z": 0,
+      "w": 1.0
+    },
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1,
+      "y": 1,
+      "z": 1
+    },
+    "_layer": 1073741824,
+    "_mobility": 0,
+    "_id": "33fc36c0-25cf-5fb4-a4e2-ab3683184a6a"
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "Pillar",
+    "_parent": {
+      "__id__": 9
+    },
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 11
+      }
+    ],
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 1.3,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0.0,
+      "y": 0,
+      "z": 0,
+      "w": 1.0
+    },
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1.4,
+      "y": 2.6,
+      "z": 1.4
+    },
+    "_layer": 1073741824,
+    "_mobility": 0,
+    "_id": "19f7bc31-a299-5af4-a42e-054527c8a20f"
+  },
+  {
+    "__type__": "cc.MeshRenderer",
+    "node": {
+      "__id__": 10
+    },
+    "_enabled": true,
+    "_id": "a6e56f60-c5c0-5555-95ad-69ad07ceebd4",
+    "_mesh": {
+      "__uuid__": "1263d74c-8167-4928-91a6-4e2672411f47@8abdc",
+      "__expectedType__": "cc.Mesh"
+    },
+    "_materials": [
+      {
+        "__uuid__": "9a03edf3-6880-5fe0-a3a3-d77b927e8e6f",
+        "__expectedType__": "cc.Material"
+      }
+    ]
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "Beacon",
+    "_parent": {
+      "__id__": 9
+    },
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 13
+      }
+    ],
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 3.05,
+      "z": 0
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0.0,
+      "y": 0,
+      "z": 0,
+      "w": 1.0
+    },
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1.35,
+      "y": 1.35,
+      "z": 1.35
+    },
+    "_layer": 1073741824,
+    "_mobility": 0,
+    "_id": "b797012a-88e1-521e-8d5c-7624c3bf93bc"
+  },
+  {
+    "__type__": "cc.MeshRenderer",
+    "node": {
+      "__id__": 12
+    },
+    "_enabled": true,
+    "_id": "50db7097-eb93-5dfb-99f5-5c282c625f93",
+    "_mesh": {
+      "__uuid__": "1263d74c-8167-4928-91a6-4e2672411f47@17020",
+      "__expectedType__": "cc.Mesh"
+    },
+    "_materials": [
+      {
+        "__uuid__": "1cd8f047-7fba-50c4-8465-54c8cc4252a1",
+        "__expectedType__": "cc.Material"
+      }
+    ]
+  },
+  {
+    "__type__": "cc.Node",
+    "_name": "Relay",
+    "_parent": {
+      "__id__": 1
+    },
+    "_children": [],
+    "_active": true,
+    "_components": [
+      {
+        "__id__": 15
+      }
+    ],
+    "_lpos": {
+      "__type__": "cc.Vec3",
+      "x": 2,
+      "y": 0.8,
+      "z": -1
+    },
+    "_lrot": {
+      "__type__": "cc.Quat",
+      "x": 0.0,
+      "y": 0,
+      "z": 0,
+      "w": 1.0
+    },
+    "_euler": {
+      "__type__": "cc.Vec3",
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "_lscale": {
+      "__type__": "cc.Vec3",
+      "x": 1.6,
+      "y": 1.6,
+      "z": 1.6
+    },
+    "_layer": 1073741824,
+    "_mobility": 0,
+    "_id": "d784ac89-6398-5e49-af0f-900ec6748790"
+  },
+  {
+    "__type__": "cc.MeshRenderer",
+    "node": {
+      "__id__": 14
+    },
+    "_enabled": true,
+    "_id": "a85abf55-2db5-576e-a57c-4754af21e1f0",
+    "_mesh": {
+      "__uuid__": "1263d74c-8167-4928-91a6-4e2672411f47@a804a",
+      "__expectedType__": "cc.Mesh"
+    },
+    "_materials": [
+      {
+        "__uuid__": "9a03edf3-6880-5fe0-a3a3-d77b927e8e6f",
+        "__expectedType__": "cc.Material"
+      }
+    ]
+  }
+]

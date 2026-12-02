@@ -3,7 +3,9 @@ const { test } = require('node:test');
 const main = require('../dist/main');
 
 test('uses defaults and rejects values outside the generated tool contract', () => {
-    assert.deepEqual(main.validateArgs('get_scene_tree', {}), { depth: 3 });
+    assert.deepEqual(main.validateArgs('get_scene_tree', {}), {
+        depth: 3, format: 'json', root_id: '', max_nodes: 1000, include_ids: false,
+    });
     assert.deepEqual(main.validateArgs('list_assets', {}), { path: 'db://assets', pattern: '' });
     assert.throws(() => main.validateArgs('get_scene_tree', { depth: true }), { code: 'invalid_argument' });
     assert.throws(() => main.validateArgs('create_node', { name: 'Child', parent: '' }), { code: 'invalid_argument' });

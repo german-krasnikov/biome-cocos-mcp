@@ -59,7 +59,7 @@ function clipDTO(clip: AnimationClip, animation?: Animation) {
         time: state?.time ?? 0, playback_speed: state?.speed ?? clip.speed };
 }
 
-async function nativeAsset<T>(cc: Engine, uuid: unknown, type: new (...args: never[]) => T, reloadAsset = false): Promise<T> {
+export async function nativeAsset<T>(cc: Engine, uuid: unknown, type: new (...args: never[]) => T, reloadAsset = false): Promise<T> {
     if (typeof uuid !== 'string' || !uuid) invalid('Use an Asset DB UUID');
     return new Promise((resolve, reject) => {
         cc.assetManager.loadAny({ uuid }, { reloadAsset }, (error, asset) => {

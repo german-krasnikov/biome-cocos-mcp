@@ -1,6 +1,6 @@
 # Cocos Creator verification
 
-The acceptance environment was Cocos Creator 3.8.8 on Apple Silicon macOS. The verified build ID was `72cc5207d4f84a10dc191e8c945a81aace9f560f0e00c6ccdbf5f4195bd76775` in both the Creator main and scene processes. When reproducing the run, compare the loaded builds against `cocos-extension/dist/build-id.json`.
+The acceptance environment was Cocos Creator 3.8.8 on Apple Silicon macOS. Confirm that both the Creator main and scene processes report the build ID in `cocos-extension/dist/build-id.json` before running acceptance.
 
 ## Core contract and generated bindings
 
@@ -30,7 +30,7 @@ uv run --project server pytest server/tests -m 'not live' -q
 python3 dsl/generate.py --check
 ```
 
-The suite passes 23 Python tests and 37 Node tests. `python3 dsl/generate.py --check` checks the locked generated outputs, including the policy compiled from `access.logic`, and the tool expectations. Run the same command without `--check` to regenerate the outputs after editing the DSL sources.
+The unit run passed 23 Python tests and 41 Node tests. `python3 dsl/generate.py --check` checks the locked generated outputs, including the policy compiled from `access.logic`, and the tool expectations. Run the same command without `--check` to regenerate the outputs after editing the DSL sources.
 
 ## Browser engine
 
@@ -38,13 +38,13 @@ Browser acceptance passed against the Creator 3.8.8 runtime. At depth 3 the `Mai
 
 ## Native Creator and MCP stdio
 
-From the repository root, create a disposable project and launch Cocos Creator 3.8.8. If using the Dashboard import flow, select the new project directory.
+From the repository root, create a disposable project and launch Cocos Creator 3.8.8. Set `CREATOR_APP` to your installed application path. If using the Dashboard import flow, select the new project directory.
 
 ```sh
 RUN_DIR="$(mktemp -d)"
 PROJECT="$(node cocos-extension/scripts/prepare-fixture.cjs "$RUN_DIR/project")"
 printf '%s\n' "$PROJECT"
-open -na /Applications/CocosCreator/Creator/3.8.8/CocosCreator.app --args --project "$PROJECT"
+open -na "$CREATOR_APP" --args --project "$PROJECT"
 ```
 
 Open `Main.scene` and wait for **Scene ready** in **Extension → Biome MCP → Status**. Keep the extension build fixed and the fixture free of manual edits throughout acceptance. The scripts change and save scenes in this copy.
@@ -74,7 +74,47 @@ COCOS_MCP_EXPECTED_SCENE_BUILD_ID="$BUILD_ID" \
   uv run --project server pytest server/tests/live -m live -q
 ```
 
-Native acceptance successfully called all 129 tools through the editor bridge. One full MCP SDK stdio scenario checked the published catalog and successfully called all 129 tools through the `cocos-mcp` CLI. The two lanes use shared scenario assertions for editor behavior, including the dirty-scene guard, save/reopen persistence, batch behavior, media assets, and policy rejections.
+Native editor bridge acceptance and full-profile MCP stdio each exercise the 129 operations from the original fixture. The stdio suite checks catalog enumeration separately. The two lanes use shared scenario assertions for editor behavior, including the dirty-scene guard, save/reopen persistence, batch behavior, media assets, and policy rejections.
+
+## Native 3D fixture
+
+Prepare a separate disposable project from `test-project-3d`. Set `CREATOR_APP` to the path to your installed Cocos Creator 3.8.8 application.
+
+```sh
+WORLD_RUN="$(mktemp -d)"
+WORLD_PROJECT="$(node cocos-extension/scripts/prepare-fixture.cjs --3d "$WORLD_RUN/project")"
+open -na "$CREATOR_APP" --args --project "$WORLD_PROJECT"
+```
+
+Open `assets/Observatory.scene` and wait for **Scene ready** in **Extension → Biome MCP → Status**. Run the world suite using the build produced by `npm run build`.
+
+```sh
+BUILD_ID="$(node -p "require('./cocos-extension/dist/build-id.json').build_id")"
+uv run --project server --locked python tests/live_world_3d.py \
+  --project "$WORLD_PROJECT" --build-id "$BUILD_ID"
+```
+
+The world suite exercises the eight 3D tools over full-profile MCP stdio. It checks native camera and light settings, local and world mesh bounds, projection, triangle picking, primitive and material persistence across a scene switch, and a PNG screenshot. The original fixture has a separate acceptance run.
+
+## Compact output audit
+
+The audit in the sibling `biome-mcp` checkout measures UTF-8 bytes and `o200k_base` tokens from live MCP JSON-RPC response lines and CLI stdout.
+
+| Output | Full profile or JSON | Compact default |
+| --- | ---: | ---: |
+| MCP `tools/list` | 63,785 bytes / 13,867 tokens | 2,147 bytes / 509 tokens |
+| MCP tree | 1,923 bytes / 728 tokens | 277 bytes / 80 tokens |
+| CLI tree | 853 bytes / 341 tokens | 181 bytes / 45 tokens |
+
+From this repository root, run the audit after setting up the Observatory fixture above.
+
+```sh
+AUDIT_DEPS="$(mktemp -d)"
+uv pip install --target "$AUDIT_DEPS" tiktoken
+(cd ../biome-mcp && PYTHONPATH="$AUDIT_DEPS" ../biome-cocos-mcp/server/.venv/bin/python \
+  -m tests.live_engine_efficiency cocos --project "$WORLD_PROJECT" \
+  --cli "$PWD/../biome-cocos-mcp/server/.venv/bin/cocos-mcp")
+```
 
 ## Creator UI
 

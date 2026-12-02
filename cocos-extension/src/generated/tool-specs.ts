@@ -19,6 +19,26 @@ export const TOOL_SPECS = {
         "type": "int",
         "required": false,
         "default": 3
+      },
+      "format": {
+        "type": "string",
+        "required": false,
+        "default": "json"
+      },
+      "root_id": {
+        "type": "string",
+        "required": false,
+        "default": ""
+      },
+      "max_nodes": {
+        "type": "int",
+        "required": false,
+        "default": 1000
+      },
+      "include_ids": {
+        "type": "bool",
+        "required": false,
+        "default": false
       }
     },
     "contract": "scene_graph.get_tree"
@@ -1871,6 +1891,289 @@ export const TOOL_SPECS = {
     "summary": "Check active-scene asset references and Creator\u2019s latest observed compilation status.",
     "args": {},
     "contract": "verify_system.verify_after_change"
+  },
+  "create_primitive_3d": {
+    "category": "SCENE",
+    "effect": "RW",
+    "needs_scene": true,
+    "summary": "Create a Cocos 3D primitive with a persistent mesh and material. Requested dimensions are applied as local scale.",
+    "args": {
+      "name": {
+        "type": "string",
+        "required": true
+      },
+      "primitive": {
+        "type": "string",
+        "required": false,
+        "default": "box"
+      },
+      "parent_uuid": {
+        "type": "string",
+        "required": false,
+        "default": ""
+      },
+      "size": {
+        "type": "any",
+        "required": false,
+        "default": null
+      },
+      "color": {
+        "type": "any",
+        "required": false,
+        "default": null
+      }
+    },
+    "contract": null
+  },
+  "get_camera_3d": {
+    "category": "SCENE",
+    "effect": "RO",
+    "needs_scene": true,
+    "summary": "Inspect a node's Cocos Camera component and render target dimensions.",
+    "args": {
+      "node_uuid": {
+        "type": "string",
+        "required": true
+      }
+    },
+    "contract": null
+  },
+  "set_camera_3d": {
+    "category": "SCENE",
+    "effect": "RW_IDEM",
+    "needs_scene": true,
+    "summary": "Update Cocos Camera settings in one Creator undo recording.",
+    "args": {
+      "node_uuid": {
+        "type": "string",
+        "required": true
+      },
+      "settings": {
+        "type": "dict",
+        "required": true
+      }
+    },
+    "contract": null
+  },
+  "get_light_3d": {
+    "category": "SCENE",
+    "effect": "RO",
+    "needs_scene": true,
+    "summary": "Inspect a node's Cocos light component, including native intensity and applicable range or spot angle.",
+    "args": {
+      "node_uuid": {
+        "type": "string",
+        "required": true
+      }
+    },
+    "contract": null
+  },
+  "set_light_3d": {
+    "category": "SCENE",
+    "effect": "RW_IDEM",
+    "needs_scene": true,
+    "summary": "Update a Cocos light component in one Creator undo recording.",
+    "args": {
+      "node_uuid": {
+        "type": "string",
+        "required": true
+      },
+      "settings": {
+        "type": "dict",
+        "required": true
+      }
+    },
+    "contract": null
+  },
+  "get_mesh_bounds_3d": {
+    "category": "SCENE",
+    "effect": "RO",
+    "needs_scene": true,
+    "summary": "Return mesh asset bounds in local space and the transformed scene-space axis-aligned bounds.",
+    "args": {
+      "node_uuid": {
+        "type": "string",
+        "required": true
+      }
+    },
+    "contract": null
+  },
+  "project_world_to_screen_3d": {
+    "category": "SCENE",
+    "effect": "RO",
+    "needs_scene": true,
+    "summary": "Project a world-space point into bottom-left-origin render target pixels using a scene camera.",
+    "args": {
+      "camera_uuid": {
+        "type": "string",
+        "required": true
+      },
+      "point": {
+        "type": "list",
+        "required": true
+      }
+    },
+    "contract": null
+  },
+  "pick_scene_3d": {
+    "category": "SCENE",
+    "effect": "RO",
+    "needs_scene": true,
+    "summary": "Raycast rendered mesh triangles using bottom-left-origin render target pixels and return the nearest visible mesh hit.",
+    "args": {
+      "camera_uuid": {
+        "type": "string",
+        "required": true
+      },
+      "x": {
+        "type": "float",
+        "required": true
+      },
+      "y": {
+        "type": "float",
+        "required": true
+      }
+    },
+    "contract": null
   }
 } as const;
 export type ToolName = keyof typeof TOOL_SPECS;
+export const TOOL_DOMAINS = {
+  "get_editor_status": "cocos",
+  "get_scene_tree": "cocos",
+  "find_nodes": "cocos",
+  "get_node_properties": "cocos",
+  "list_assets": "cocos",
+  "get_asset_info": "cocos",
+  "open_scene": "cocos",
+  "save_scene": "cocos",
+  "create_node": "cocos",
+  "rename_node": "cocos",
+  "delete_node": "cocos",
+  "execute_batch": "cocos",
+  "get_capabilities": "cocos",
+  "describe_tool": "cocos",
+  "undo": "editor",
+  "redo": "editor",
+  "get_selection": "editor",
+  "select_node": "editor",
+  "clear_selection": "editor",
+  "focus_node": "editor",
+  "describe_class": "editor",
+  "list_editor_classes": "editor",
+  "list_project_settings": "editor",
+  "get_project_setting": "editor",
+  "set_project_setting": "editor",
+  "read_file": "editor",
+  "write_file": "editor",
+  "list_dir": "editor",
+  "search_files": "editor",
+  "create_asset_folder": "editor",
+  "copy_asset": "editor",
+  "move_asset": "editor",
+  "delete_asset": "editor",
+  "refresh_assets": "editor",
+  "get_console_logs": "editor",
+  "mark_console": "editor",
+  "get_console_logs_since": "editor",
+  "enter_play_mode": "editor",
+  "exit_play_mode": "editor",
+  "is_playing": "editor",
+  "get_play_state": "editor",
+  "pause_play_mode": "editor",
+  "get_compile_errors": "editor",
+  "is_compiling": "editor",
+  "sync_cocos": "editor",
+  "screenshot": "editor",
+  "screenshot_game": "editor",
+  "get_mcp_port": "editor",
+  "set_mcp_port": "editor",
+  "get_mcp_security_level": "editor",
+  "set_mcp_security_level": "editor",
+  "is_mcp_tool_enabled": "editor",
+  "set_mcp_tool_enabled": "editor",
+  "get_mcp_tool_names": "editor",
+  "get_mcp_catalog_categories": "editor",
+  "apply_mcp_tool_preset": "editor",
+  "list_components": "media",
+  "get_component": "media",
+  "add_component": "media",
+  "remove_component": "media",
+  "set_component_property": "media",
+  "set_component_enabled": "media",
+  "create_material": "media",
+  "get_material": "media",
+  "set_material_property": "media",
+  "assign_material": "media",
+  "list_material_properties": "media",
+  "list_animations": "media",
+  "get_animation": "media",
+  "play_animation": "media",
+  "stop_animation": "media",
+  "set_animation_property": "media",
+  "create_animation_clip": "media",
+  "attach_animation_clip": "media",
+  "get_particle_system": "media",
+  "set_particle_property": "media",
+  "play_particles": "media",
+  "stop_particles": "media",
+  "list_tracks": "media",
+  "add_track": "media",
+  "set_keyframe": "media",
+  "get_keyframes": "media",
+  "remove_track": "media",
+  "play_timeline": "media",
+  "stop_timeline": "media",
+  "list_signals": "media",
+  "connect_signal": "media",
+  "disconnect_signal": "media",
+  "get_connections": "media",
+  "get_node_path": "scene",
+  "get_node_ancestors": "scene",
+  "get_node_children": "scene",
+  "get_node_descendants": "scene",
+  "resolve_node_path": "scene",
+  "find_nodes_with_component": "scene",
+  "describe_node": "scene",
+  "get_local_transform": "scene",
+  "get_world_transform": "scene",
+  "get_spatial_context": "scene",
+  "set_transform": "scene",
+  "reset_node_transform": "scene",
+  "transform_point_to_local": "scene",
+  "transform_point_to_world": "scene",
+  "get_node_property": "scene",
+  "set_node_property": "scene",
+  "set_node_active": "scene",
+  "reparent_node": "scene",
+  "duplicate_node": "scene",
+  "instance_scene": "scene",
+  "call_method": "scene",
+  "get_scene_statistics": "scene",
+  "get_scene_fingerprint": "scene",
+  "capture_scene_snapshot": "scene",
+  "diff_scene_snapshot": "scene",
+  "verify_node_exists": "scene",
+  "verify_node_transform": "scene",
+  "verify_node_component": "scene",
+  "verify_scene_contract": "scene",
+  "run_tests": "scene",
+  "get_test_run": "scene",
+  "list_scene_test_runs": "scene",
+  "get_asset_dependencies": "scene",
+  "get_asset_users": "scene",
+  "get_asset_meta_summary": "scene",
+  "resolve_asset_url": "scene",
+  "filter_assets_by_type": "scene",
+  "validate_references": "scene",
+  "scan_scene": "scene",
+  "verify_after_change": "scene",
+  "create_primitive_3d": "world",
+  "get_camera_3d": "world",
+  "set_camera_3d": "world",
+  "get_light_3d": "world",
+  "set_light_3d": "world",
+  "get_mesh_bounds_3d": "world",
+  "project_world_to_screen_3d": "world",
+  "pick_scene_3d": "world"
+} as const;

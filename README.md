@@ -7,13 +7,15 @@ Use an MCP client to inspect and edit Cocos Creator scenes and assets, control e
 Use Python 3.11 or newer, `uv`, and Node.js with npm. Put the `biome-mcp` and `biome-game-engine-core-mcp` checkouts alongside this repository. Run these commands from this repository's root.
 
 ```sh
-uv sync --project server --locked
+uv sync --project server --locked --reinstall-package biome-mcp
 (cd cocos-extension && npm ci && npm run build)
 uv tool install --editable ./server --with ../biome-mcp --with ../biome-game-engine-core-mcp
 cocos-mcp list
 ```
 
-The last command prints the available tools. If your shell cannot find the installed command, locate it with `uv tool dir --bin`. The locked project environment also provides `server/.venv/bin/cocos-mcp` on macOS.
+The compact profile uses the sibling `biome-mcp` revision `d6c8112` or a newer revision containing `biome_mcp.mcp.agent_surface`. Updating an existing environment requires reinstalling that local package as shown above.
+
+The last command lists engine tool names. If your shell cannot find the installed command, locate it with `uv tool dir --bin`. The locked project environment also provides `server/.venv/bin/cocos-mcp` on macOS.
 
 ## Connect an existing Creator project
 
@@ -53,11 +55,29 @@ The last command prints the available tools. If your shell cannot find the insta
 
 The bridge listens on loopback and publishes its current endpoint under `temp/biome-mcp/` in the project. Use automatic discovery for normal operation. `COCOS_MCP_PORT` is an optional client-side override for a known editor port. The Status panel shows **Connected** while a handshaken client is attached. **Restart bridge** replaces the listener and discovery generation. A fresh client call can then discover and handshake with the new listener.
 
+## CLI and MCP profiles
+
+By default, `cocos-mcp serve` advertises four MCP tools. Search the catalog with `discover_tools`, inspect a signature with `tool_help`, and dispatch by effect with `read_game_tool` or `edit_game_tool`. Set the client's arguments to `["serve", "--profile", "full"]` to advertise the individual typed engine tools used by existing clients.
+
+```sh
+cocos-mcp list 3d
+cocos-mcp describe get_camera_3d
+cocos-mcp tree --depth 2 --limit 20 --ids
+cocos-mcp call get_editor_status '{}' --fields state --etag
+cocos-mcp call screenshot '{}' --image ./capture.png
+```
+
+`list` and `describe` work offline. `tree` and `call` use the configured live project. Tree output defaults to bounded text with native IDs available via `--ids` or `include_ids: true`. Use `--root`, `--depth`, and `--limit` to narrow the tree, `--summary` for counts, or `--json` for structured output.
+
+Read calls can select top-level result keys with `--fields` or MCP's `fields`. Text row limits default to 50. To check for changes, repeat the same read and options with the returned ETag as `--if-none-match` or MCP's `if_none_match`. The bridge performs the read and returns a short `not_modified` result when the selected output matches. Call `execute_batch` for read-only batches or for atomic property batches of `rename_node` and `set_node_active`. Screenshots arrive as MCP image content. With the CLI, `--image` writes to a new file and stdout reports image metadata.
+
 ## Tools
 
-The [generated tool catalog](docs/tools.md) lists all 129 MCP tools. The DSL catalogs contain 14 base tools, 42 editor tools, 40 additional scene and asset tools, and 33 media tools.
+The [generated tool catalog](docs/tools.md) describes 137 engine tools. The original catalogs cover 129 editor, scene, asset, and media operations. The 3D domain adds eight.
 
-For a first read, call `get_editor_status`, then `get_scene_tree` with `{"depth":1}`. Use UUIDs from that scene when inspecting or editing nodes. Tools marked `scene_ready` require an active scene. Depth 0 returns just the root, and the tree response caps results at 1,000 nodes, including the root.
+Tools marked `scene_ready` require an active scene. Depth 0 returns just the root. The tree caps results at 1,000 nodes, including the root.
+
+The 3D tools work with native Creator nodes identified by UUID and their `Camera`, light, and `MeshRenderer` components. Primitive creation uses a built-in mesh, with an optional project material asset for a custom color. Use Creator's `save_scene` and `open_scene` tools to persist and reopen native `.scene` assets. Bounds are axis-aligned. Projection and triangle picking use bottom-left-origin render target pixels and an enabled camera with a render target. The [3D verification fixture](docs/verification.md#native-3d-fixture) shows how to launch the Observatory scene.
 
 The editor applies project security levels, presets, and per-tool overrides at call time. Use `is_mcp_tool_enabled` to check availability. The MCP schema stays stable when these settings change or when the bridge reconnects.
 
@@ -66,7 +86,6 @@ The Cocos implementation has the following limits.
 - Timeline editing covers editable native `AnimationClip` assets with numeric and `Vec3` tracks. Signal tools work with serialized Cocos UI event bindings.
 - `run_tests` runs named scene assertions in the editor and retains a bounded history for the current editor process.
 - File tools are confined to ordinary paths under `db://assets`. Text writes are limited to `.json`, `.txt`, `.csv`, and `.tsv`. Copy, move, and delete operate on individual registered asset files.
-- `execute_batch` supports read-only batches and atomic property batches containing `rename_node` and `set_node_active` edits.
 - `validate_references` reports incomplete coverage on a dirty scene, where it can inspect live properties. Save the scene to include serialized asset references in the check.
 
 Run writes serially and pause manual scene changes while each write is in flight. Creator's scene checks and edit commands are separate operations, so changing scenes or editing through the GUI during a write can race with the tool. After `unknown_outcome` or a lost response during a write, reconnect and inspect the active scene or saved asset before deciding whether to retry. If Creator reports `editor_busy`, wait for the in-flight operation to settle. If the editor stays stalled, check its state and use **Restart bridge** once you have reconciled any pending edits.

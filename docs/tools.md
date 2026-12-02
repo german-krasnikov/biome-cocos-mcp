@@ -75,13 +75,17 @@ Generated from the Biome TOOL definitions. The CLI lists the same tools with `co
 | `call_method(node_uuid: string, method: string, target_uuid: string = "")` | SCENE | RO | Run the allowlisted read-only Cocos node methods getSiblingIndex or isChildOf. | node_ops.call_method |
 | `capture_scene_snapshot()` | SCENE | RO | Capture node hierarchy, local transforms, activation, layer and component identities for later comparison. | — |
 | `create_node(name: string, parent_uuid: string = "")` | SCENE | RW | Add an empty node to the active scene. | scene_graph.create_node |
+| `create_primitive_3d(name: string, primitive: string = "box", parent_uuid: string = "", size: any = null, color: any = null)` | SCENE | RW | Create a Cocos 3D primitive with a persistent mesh and material. Requested dimensions are applied as local scale. | — |
 | `delete_node(node_uuid: string)` | SCENE | DEL | Remove a node from the active scene. | scene_graph.delete_node |
 | `describe_node(node_uuid: string)` | SCENE | RO | Describe a node’s hierarchy, activation, transforms, layer and component identities. | node_ops.describe |
 | `diff_scene_snapshot(snapshot: dict)` | SCENE | RO | Compare a captured snapshot with the active scene and report added, removed and changed nodes. | — |
 | `duplicate_node(node_uuid: string)` | SCENE | RW | Duplicate a node and its subtree with Creator undo support. | node_ops.duplicate |
 | `find_nodes(pattern: string)` | SCENE | RO | Find nodes by a glob matching their names. | scene_graph.find_nodes |
 | `find_nodes_with_component(component_type: string)` | SCENE | RO | Find active-scene nodes containing a registered component type. | — |
+| `get_camera_3d(node_uuid: string)` | SCENE | RO | Inspect a node's Cocos Camera component and render target dimensions. | — |
 | `get_component(node_uuid: string, component_uuid: string)` | SCENE | RO | Inspect the Creator Inspector properties of a component. | — |
+| `get_light_3d(node_uuid: string)` | SCENE | RO | Inspect a node's Cocos light component, including native intensity and applicable range or spot angle. | — |
+| `get_mesh_bounds_3d(node_uuid: string)` | SCENE | RO | Return mesh asset bounds in local space and the transformed scene-space axis-aligned bounds. | — |
 | `get_node_ancestors(node_uuid: string)` | SCENE | RO | List a node’s ancestors from its parent to the scene root. | — |
 | `get_node_children(node_uuid: string)` | SCENE | RO | List direct children of an active-scene node in hierarchy order. | — |
 | `get_node_descendants(node_uuid: string, depth: int = 8)` | SCENE | RO | List descendants in hierarchy order up to a depth limit. | — |
@@ -89,17 +93,21 @@ Generated from the Biome TOOL definitions. The CLI lists the same tools with `co
 | `get_node_properties(node_uuid: string)` | SCENE | RO | Inspect local transforms and components of a node. | property_system.get_properties |
 | `get_scene_fingerprint()` | SCENE | RO | Hash node hierarchy, local transforms, activation, layer and component identities. | — |
 | `get_scene_statistics()` | SCENE | RO | Count scene nodes, inactive nodes, hierarchy depth and component types. | — |
-| `get_scene_tree(depth: int = 3)` | SCENE | RO | Inspect the active scene hierarchy. | scene_graph.get_tree |
+| `get_scene_tree(depth: int = 3, format: string = "json", root_id: string = "", max_nodes: int = 1000, include_ids: bool = false)` | SCENE | RO | Inspect the active scene hierarchy. | scene_graph.get_tree |
 | `instance_scene(asset_url: string, parent_uuid: string = "")` | SCENE | RW | Instantiate a project prefab into the active scene through Creator. | scene_graph.instance_scene |
 | `list_components(node_uuid: string)` | SCENE | RO | List components on a node. | — |
 | `open_scene(asset_url: string)` | SCENE | RW | Open a scene when the active scene has no unsaved changes. | scene_graph.open_scene |
+| `pick_scene_3d(camera_uuid: string, x: float, y: float)` | SCENE | RO | Raycast rendered mesh triangles using bottom-left-origin render target pixels and return the nearest visible mesh hit. | — |
+| `project_world_to_screen_3d(camera_uuid: string, point: list)` | SCENE | RO | Project a world-space point into bottom-left-origin render target pixels using a scene camera. | — |
 | `remove_component(node_uuid: string, component_uuid: string)` | SCENE | DEL | Remove a component through the Creator scene editor. | — |
 | `rename_node(node_uuid: string, name: string)` | SCENE | RW_IDEM | Change a node name in the active scene. | node_ops.rename |
 | `reparent_node(node_uuid: string, parent_uuid: string = "", keep_world_transform: bool = true)` | SCENE | RW_IDEM | Move a node to another parent through Creator’s hierarchy editor. | node_ops.reparent |
 | `resolve_node_path(path: string)` | SCENE | RO | Resolve an absolute scene-relative path to a node UUID. | — |
 | `save_scene()` | SCENE | RW | Persist the active scene through Creator. | scene_graph.save_scene |
+| `set_camera_3d(node_uuid: string, settings: dict)` | SCENE | RW_IDEM | Update Cocos Camera settings in one Creator undo recording. | — |
 | `set_component_enabled(node_uuid: string, component_uuid: string, enabled: bool)` | SCENE | RW_IDEM | Enable or disable a component. | — |
 | `set_component_property(node_uuid: string, component_uuid: string, prop: string, value: any)` | SCENE | RW_IDEM | Edit a serializable Inspector property of a component. | — |
+| `set_light_3d(node_uuid: string, settings: dict)` | SCENE | RW_IDEM | Update a Cocos light component in one Creator undo recording. | — |
 | `set_node_active(node_uuid: string, active: bool)` | SCENE | RW_IDEM | Set the node’s own activation flag with Creator undo support. | — |
 | `connect_signal(source: string, signal: string, target: string, method: string)` | SIGNALS | RW_IDEM | Add a persistent UI EventHandler pointing to an existing component callback. | signal_system.connect_signal |
 | `disconnect_signal(source: string, signal: string, target: string, method: string)` | SIGNALS | RW_IDEM | Remove the matching persistent UI EventHandler. | signal_system.disconnect_signal |

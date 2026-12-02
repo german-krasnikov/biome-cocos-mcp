@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { TOOL_DOMAINS } = require('../cocos-extension/dist/generated/tool-specs');
 const exerciseSceneTools = require('./live-scene-tools.cjs');
 const exerciseBrokenSceneReferences = require('./live-scene-verify.cjs');
 const suites = {
@@ -19,8 +20,8 @@ async function exerciseDomains(call, seen, domain) {
         await suites[name](call);
     }
     if (!domain) {
-        const missing = catalog.filter((name) => !seen.has(name));
-        assert.deepEqual(missing, [], 'Every advertised tool must successfully execute on the fixture');
+        const legacy = catalog.filter((name) => TOOL_DOMAINS[name] !== 'world');
+        assert.deepEqual([...seen].sort(), legacy.sort(), 'Every advertised legacy tool must successfully execute on the fixture');
     }
 }
 

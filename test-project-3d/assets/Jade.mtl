@@ -1,0 +1,23 @@
+{
+  "__type__": "cc.Material",
+  "_name": "Jade",
+  "_effectAsset": {
+    "__uuid__": "c8f66d17-351a-48da-a12c-0212d28575c4",
+    "__expectedType__": "cc.EffectAsset"
+  },
+  "_techIdx": 0,
+  "_defines": [],
+  "_props": [
+    {
+      "mainColor": {
+        "__type__": "cc.Color",
+        "r": 51,
+        "g": 179,
+        "b": 156,
+        "a": 255
+      },
+      "roughness": 0.65,
+      "metallic": 0.12
+    }
+  ]
+}

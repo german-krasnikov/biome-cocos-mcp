@@ -29,8 +29,8 @@ def register_cocos(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_scene_tree(*, depth: Annotated[StrictInt, Field(description='Maximum depth from the root (0 returns only the root)')] = 3) -> CallToolResult:
-        return await call_editor(bridge, 'get_scene_tree', {'depth': depth})
+    async def get_scene_tree(*, depth: Annotated[StrictInt, Field(description='Maximum depth from the root (0 returns only the root)')] = 3, format: Annotated[StrictStr, Field(description='json, text, or summary')] = 'json', root_id: Annotated[StrictStr, Field(description='Subtree root UUID; empty selects the scene')] = '', max_nodes: Annotated[StrictInt, Field(description='Maximum number of rows (1-1000)')] = 1000, include_ids: Annotated[StrictBool, Field(description='Include UUIDs in compact text')] = False) -> CallToolResult:
+        return await call_editor(bridge, 'get_scene_tree', {'depth': depth, 'format': format, 'root_id': root_id, 'max_nodes': max_nodes, 'include_ids': include_ids})
 
     @mcp.tool(
         description='Find nodes by a glob matching their names.',
@@ -1562,9 +1562,108 @@ def register_scene(mcp, bridge) -> None:
     async def verify_after_change() -> CallToolResult:
         return await call_editor(bridge, 'verify_after_change', {})
 
+
+def register_world(mcp, bridge) -> None:
+    @mcp.tool(
+        description='Create a Cocos 3D primitive with a persistent mesh and material. Requested dimensions are applied as local scale.',
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=True,
+            idempotentHint=False,
+            openWorldHint=False,
+        ),
+    )
+    async def create_primitive_3d(*, name: Annotated[StrictStr, Field(description='New node name')], primitive: Annotated[StrictStr, Field(description='Shape: box, sphere, plane, cylinder or cone')] = 'box', parent_uuid: Annotated[StrictStr, Field(description='Parent node UUID, or empty for the scene root')] = '', size: Annotated[JsonValue, Field(description='Local XYZ dimensions as three positive numbers, or null for native size. Plane dimensions use X and Z.')] = None, color: Annotated[JsonValue, Field(description='RGBA byte array for a new project material, or null for the built-in material')] = None) -> CallToolResult:
+        return await call_editor(bridge, 'create_primitive_3d', {'name': name, 'primitive': primitive, 'parent_uuid': parent_uuid, 'size': size, 'color': color})
+
+    @mcp.tool(
+        description="Inspect a node's Cocos Camera component and render target dimensions.",
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=False,
+            openWorldHint=False,
+        ),
+    )
+    async def get_camera_3d(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID hosting a Camera component')]) -> CallToolResult:
+        return await call_editor(bridge, 'get_camera_3d', {'node_uuid': node_uuid})
+
+    @mcp.tool(
+        description='Update Cocos Camera settings in one Creator undo recording.',
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        ),
+    )
+    async def set_camera_3d(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID hosting a Camera component')], settings: Annotated[dict[str, JsonValue], Field(description='Fields: projection (perspective or orthographic), fov, ortho_height, near, far, priority, visibility')]) -> CallToolResult:
+        return await call_editor(bridge, 'set_camera_3d', {'node_uuid': node_uuid, 'settings': settings})
+
+    @mcp.tool(
+        description="Inspect a node's Cocos light component, including native intensity and applicable range or spot angle.",
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=False,
+            openWorldHint=False,
+        ),
+    )
+    async def get_light_3d(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID hosting a supported light component')]) -> CallToolResult:
+        return await call_editor(bridge, 'get_light_3d', {'node_uuid': node_uuid})
+
+    @mcp.tool(
+        description='Update a Cocos light component in one Creator undo recording.',
+        annotations=ToolAnnotations(
+            readOnlyHint=False,
+            destructiveHint=False,
+            idempotentHint=True,
+            openWorldHint=False,
+        ),
+    )
+    async def set_light_3d(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID hosting a supported light component')], settings: Annotated[dict[str, JsonValue], Field(description='Fields: color (RGBA bytes), intensity (illuminance or luminance), range, spot_angle (degrees)')]) -> CallToolResult:
+        return await call_editor(bridge, 'set_light_3d', {'node_uuid': node_uuid, 'settings': settings})
+
+    @mcp.tool(
+        description='Return mesh asset bounds in local space and the transformed scene-space axis-aligned bounds.',
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=False,
+            openWorldHint=False,
+        ),
+    )
+    async def get_mesh_bounds_3d(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID hosting a MeshRenderer')]) -> CallToolResult:
+        return await call_editor(bridge, 'get_mesh_bounds_3d', {'node_uuid': node_uuid})
+
+    @mcp.tool(
+        description='Project a world-space point into bottom-left-origin render target pixels using a scene camera.',
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=False,
+            openWorldHint=False,
+        ),
+    )
+    async def project_world_to_screen_3d(*, camera_uuid: Annotated[StrictStr, Field(description='Node UUID hosting the Camera component')], point: Annotated[list[JsonValue], Field(description='World-space XYZ array')]) -> CallToolResult:
+        return await call_editor(bridge, 'project_world_to_screen_3d', {'camera_uuid': camera_uuid, 'point': point})
+
+    @mcp.tool(
+        description='Raycast rendered mesh triangles using bottom-left-origin render target pixels and return the nearest visible mesh hit.',
+        annotations=ToolAnnotations(
+            readOnlyHint=True,
+            destructiveHint=False,
+            idempotentHint=False,
+            openWorldHint=False,
+        ),
+    )
+    async def pick_scene_3d(*, camera_uuid: Annotated[StrictStr, Field(description='Node UUID hosting the Camera component')], x: Annotated[StrictFloat, Field(description='Render target X pixel')], y: Annotated[StrictFloat, Field(description='Render target Y pixel')]) -> CallToolResult:
+        return await call_editor(bridge, 'pick_scene_3d', {'camera_uuid': camera_uuid, 'x': x, 'y': y})
+
 DOMAIN_REGISTRARS = {
     'cocos': register_cocos,
     'editor': register_editor,
     'media': register_media,
     'scene': register_scene,
+    'world': register_world,
 }

@@ -12,6 +12,7 @@ import { bindActivePort, configuredPort, assertToolEnabled } from './editor-extr
 import { startEditorExtra, stopEditorExtra } from './editor-extra-runtime';
 import { BATCH_PROPERTIES } from './generated/batch-properties';
 import { executeBatch } from './batch';
+import { worldEditorCommands } from './world-editor';
 
 const BUILD_ID = '__BIOME_EMBEDDED_BUILD_ID__';
 const EXTENSION = 'biome-mcp';
@@ -105,6 +106,7 @@ export function getHandlers(work?: WorkContext): Record<ToolName, Handler> {
         ...editorCommands(Editor.Message.request, scene, work),
         ...mediaCommands(Editor.Message.request, scene, work),
         ...sceneExtraEditorCommands(Editor.Message.request, scene, work),
+        ...worldEditorCommands(Editor.Message.request, scene, work),
         ...editorExtraCommands(Editor.Message.request, scene, work),
         execute_batch: ({commands}) => executeBatch(commands, {
             validate: (name, args) => validateArgs(name, args),
