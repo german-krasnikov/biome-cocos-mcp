@@ -3,12 +3,14 @@ import { realpathSync } from 'node:fs';
 import { TOOL_SPECS, ToolName } from './generated/tool-specs';
 import { editorCommands, Args, Handler, SceneIdentity } from './editor-commands';
 import { Bridge, CommandError, isRecord } from './session';
+import { EditorWork, WorkContext } from './editor-work';
 
 const BUILD_ID = '__BIOME_EMBEDDED_BUILD_ID__';
 const EXTENSION = 'biome-mcp';
 const PROTOCOL_VERSION = 1;
 
 type ArgumentSpec = { type: 'string' | 'int'; required: boolean; default?: string | number };
+const editorWork = new EditorWork();
 let bridge: Bridge | undefined;
 let projectPath = '';
 let startupError: string | null = null;
@@ -90,9 +92,9 @@ async function getStatus() {
     };
 }
 
-function getHandlers(): Record<ToolName, Handler> {
+function getHandlers(work?: WorkContext): Record<ToolName, Handler> {
     return {
-        ...editorCommands(Editor.Message.request, scene),
+        ...editorCommands(Editor.Message.request, scene, work),
         get_editor_status: getStatus,
         get_scene_tree: (args) => scene('get_scene_tree', args),
         find_nodes: (args) => scene('find_nodes', args),
@@ -123,7 +125,7 @@ export function validateArgs(command: ToolName, given: Args): Args {
     return result;
 }
 
-async function dispatch(command: string, given: Args): Promise<unknown> {
+async function dispatch(command: string, given: Args, work?: WorkContext): Promise<unknown> {
     if (command === 'hello') return (await probe()).status;
     if (!knownTool(command)) throw new CommandError('unknown_command', `Unknown Creator command: ${command}`);
     const args = validateArgs(command, given);
@@ -134,7 +136,8 @@ async function dispatch(command: string, given: Args): Promise<unknown> {
         }
     }
     try {
-        return await getHandlers()[command](args);
+        work?.assertActive();
+        return await getHandlers(work)[command](args);
     } catch (error) {
         if (error instanceof CommandError) throw error;
         throw new CommandError('editor_error', error instanceof Error ? error.message : String(error));
@@ -147,7 +150,7 @@ export async function load(): Promise<void> {
         projectPath = realpathSync(Editor.Project.path);
         const port = Number(process.env.COCOS_MCP_EDITOR_PORT ?? '0');
         if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid COCOS_MCP_EDITOR_PORT');
-        bridge = new Bridge(projectPath, port, dispatch);
+        bridge = new Bridge(projectPath, port, dispatch, { work: editorWork });
         startupError = null;
         await bridge.start();
     } catch (error) {

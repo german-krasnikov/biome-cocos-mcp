@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { decodeFrames, encodeFrame, MAX_FRAME_BYTES } from './transport';
 
 import { CommandError } from './command-error';
+import { EditorWork, WorkContext } from './editor-work';
 
 export { CommandError } from './command-error';
 
@@ -12,14 +13,21 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-type Dispatch = (cmd: string, args: Record<string, unknown>) => Promise<unknown>;
+type Dispatch = (cmd: string, args: Record<string, unknown>, work?: WorkContext) => Promise<unknown>;
+type BridgeOptions = { work?: EditorWork; timeoutMs?: number };
+
+function isControl(command: unknown): boolean {
+    return command === 'hello' || command === 'get_editor_status';
+}
 
 export class Bridge {
     private listener?: Server;
     private readonly sockets = new Map<Socket, boolean>();
     private readonly directory: string;
     private discovery?: string;
-    private pending = Promise.resolve();
+    private readonly work: EditorWork;
+    private readonly timeoutMs: number;
+    private controls = 0;
     private queued = 0;
     private queuedBytes = 0;
     private lifecycle = Promise.resolve();
@@ -27,7 +35,10 @@ export class Bridge {
     lastError: string | null = null;
     port: number | null = null;
 
-    constructor(private projectPath: string, private requestedPort: number, private dispatch: Dispatch) {
+    constructor(private projectPath: string, private requestedPort: number, private dispatch: Dispatch,
+        config: BridgeOptions = {}) {
+        this.work = config.work ?? new EditorWork();
+        this.timeoutMs = config.timeoutMs ?? 20_000;
         this.directory = join(projectPath, 'temp', 'biome-mcp');
     }
 
@@ -116,21 +127,27 @@ export class Bridge {
         });
         let queued = 0;
         const decode = decodeFrames((request, bytes) => {
-            if (queued >= 4 || this.queued >= 32 || this.queuedBytes + bytes > MAX_FRAME_BYTES) {
+            const control = isRecord(request) && isControl(request.cmd);
+            if (control ? (this.controls >= 32 || bytes > 8192)
+                : (queued >= 4 || this.queued >= 32 || this.queuedBytes + bytes > MAX_FRAME_BYTES)) {
                 throw new Error('Editor request queue is full');
             }
-            queued++;
-            this.queued++;
-            this.queuedBytes += bytes;
-            this.pending = this.pending.then(async () => {
-                try {
-                    if (!socket.destroyed) await this.respond(socket, request);
-                } finally {
+            if (control) {
+                this.controls++;
+            } else {
+                queued++;
+                this.queued++;
+                this.queuedBytes += bytes;
+            }
+            void this.respond(socket, request).catch(() => { socket.destroy(); }).finally(() => {
+                if (control) {
+                    this.controls--;
+                } else {
                     queued--;
                     this.queued--;
                     this.queuedBytes -= bytes;
                 }
-            }).catch(() => { socket.destroy(); });
+            });
         });
         socket.on('data', (data) => {
             try {
@@ -159,14 +176,16 @@ export class Bridge {
             if (cmd !== 'hello' && !this.sockets.get(socket)) {
                 throw new CommandError('handshake_required', 'Send hello before editor commands');
             }
-            const result = await this.dispatch(cmd, args);
+            const result = isControl(cmd) ? await this.dispatch(cmd, args)
+                : await this.work.execute(socket, (work) => this.dispatch(cmd, args, work), this.timeoutMs);
+            if (socket.destroyed) return;
             if (cmd === 'hello' && !socket.destroyed) this.sockets.set(socket, true);
             socket.write(encodeFrame({ id, result }));
         } catch (error) {
             const detail = error instanceof CommandError
                 ? { code: error.code, message: error.message }
                 : { code: 'internal_error', message: error instanceof Error ? error.message : String(error) };
-            socket.write(encodeFrame({ id, error: detail }));
+            if (!socket.destroyed) socket.write(encodeFrame({ id, error: detail }));
         }
     }
 }
