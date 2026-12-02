@@ -47,3 +47,24 @@ test('bind collision leaves a diagnosable Down state without discovery', async (
     assert.equal(bridge.state, 'Down');
     assert.match(bridge.lastError, /EADDRINUSE/);
 });
+
+test('queued frame bytes are limited across clients while editor work is pending', async (t) => {
+    const project = await mkdtemp(join(tmpdir(), 'biome-queue-'));
+    t.after(() => rm(project, { recursive: true, force: true }));
+    let release;
+    const pending = new Promise((resolve) => { release = resolve; });
+    let enter;
+    const entered = new Promise((resolve) => { enter = resolve; });
+    const bridge = new Bridge(project, 0, async () => { enter(); return pending; });
+    t.after(async () => { release({}); await bridge.stop(); });
+    await bridge.start();
+    const first = createConnection(bridge.port, '127.0.0.1');
+    const second = createConnection(bridge.port, '127.0.0.1');
+    await Promise.all([once(first, 'connect'), once(second, 'connect')]);
+    first.write(encodeFrame({ id: 1, cmd: 'hello', args: {}, padding: 'x'.repeat(6_000_000) }));
+    await entered;
+    const rejected = once(second, 'close');
+    second.write(encodeFrame({ id: 2, cmd: 'hello', args: {}, padding: 'x'.repeat(6_000_000) }));
+    const outcome = await Promise.race([rejected.then(() => 'closed'), new Promise((resolve) => setTimeout(resolve, 750, 'open'))]);
+    assert.equal(outcome, 'closed');
+});

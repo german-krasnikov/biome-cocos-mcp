@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { createServer, Server, Socket } from 'node:net';
 import { join } from 'node:path';
-import { decodeFrames, encodeFrame } from './transport';
+import { decodeFrames, encodeFrame, MAX_FRAME_BYTES } from './transport';
 
 import { CommandError } from './command-error';
 
@@ -20,6 +20,8 @@ export class Bridge {
     private readonly directory: string;
     private discovery?: string;
     private pending = Promise.resolve();
+    private queued = 0;
+    private queuedBytes = 0;
     private lifecycle = Promise.resolve();
     generation = '';
     lastError: string | null = null;
@@ -113,13 +115,20 @@ export class Bridge {
             if (!this.sockets.get(socket)) socket.destroy();
         });
         let queued = 0;
-        const decode = decodeFrames((request) => {
-            if (++queued > 32) throw new Error('Too many queued requests');
+        const decode = decodeFrames((request, bytes) => {
+            if (queued >= 4 || this.queued >= 32 || this.queuedBytes + bytes > MAX_FRAME_BYTES) {
+                throw new Error('Editor request queue is full');
+            }
+            queued++;
+            this.queued++;
+            this.queuedBytes += bytes;
             this.pending = this.pending.then(async () => {
                 try {
                     if (!socket.destroyed) await this.respond(socket, request);
                 } finally {
                     queued--;
+                    this.queued--;
+                    this.queuedBytes -= bytes;
                 }
             }).catch(() => { socket.destroy(); });
         });

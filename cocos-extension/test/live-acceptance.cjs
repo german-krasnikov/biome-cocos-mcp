@@ -96,6 +96,7 @@ async function exercise(call, fixture) {
     const listed = await call('list_assets', { pattern: '*.scene' });
     assert.deepEqual(listed.assets.map(({ url }) => url), [MAIN, OTHER]);
     assert.equal((await call('get_asset_info', { asset_url: MAIN })).uuid, fixture.main);
+    assert.equal((await call('get_asset_info', { asset_url: fixture.main })).url, MAIN);
     check('asset database list and exact lookup');
 
     let node;
@@ -108,7 +109,7 @@ async function exercise(call, fixture) {
         await assert.rejects(call('open_scene', { asset_url: OTHER }), { code: 'dirty_scene' });
         assert.deepEqual(await call('save_scene'), { uuid: fixture.main, url: MAIN });
         check('create/rename mark dirty and save clears it');
-        assert.deepEqual(await call('open_scene', { asset_url: OTHER }), { uuid: fixture.other, url: OTHER });
+        assert.deepEqual(await call('open_scene', { asset_url: fixture.other }), { uuid: fixture.other, url: OTHER });
         await assert.rejects(call('get_node_properties', { node_uuid: node.uuid }), { code: 'not_found' });
         await call('open_scene', { asset_url: MAIN });
         assert.equal((await call('get_node_properties', { node_uuid: node.uuid })).name, renamed);

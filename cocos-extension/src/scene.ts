@@ -1,7 +1,7 @@
 /// <reference types="@cocos/creator-types/editor" />
 /// <reference types="@cocos/creator-types/engine" />
 
-import type { Director, Node } from 'cc';
+import type { CCObject, Director, Node } from 'cc';
 import { CommandError } from './command-error';
 
 const BUILD_ID = '__BIOME_EMBEDDED_BUILD_ID__';
@@ -17,6 +17,11 @@ export function load(): void {
 
 export function unload(): void {}
 
+function visible(node: Node): boolean {
+    const flags = (node.constructor as typeof CCObject).Flags;
+    return !flags || !(node.hideFlags & (flags.DontSave | flags.HideInHierarchy));
+}
+
 function tree(scene: Node, depth: number) {
     if (!Number.isInteger(depth) || depth < 0 || depth > MAX_DEPTH) {
         throw new CommandError('invalid_argument', `depth must be between 0 and ${MAX_DEPTH}`);
@@ -28,6 +33,7 @@ function tree(scene: Node, depth: number) {
         const children: TreeNode[] = [];
         if (levels) {
             for (const child of node.children) {
+                if (!visible(child)) continue;
                 if (!remaining) {
                     truncated = true;
                     break;
@@ -75,6 +81,7 @@ function* walk(node: Node, path = ''): Generator<{ node: Node; path: string }> {
         yield current;
         for (let i = current.node.children.length - 1; i >= 0; i--) {
             const child = current.node.children[i];
+            if (!visible(child)) continue;
             stack.push({ node: child, path: current.path ? current.path + '/' + child.name : child.name });
         }
     }

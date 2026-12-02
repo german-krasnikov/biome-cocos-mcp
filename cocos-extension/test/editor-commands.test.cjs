@@ -40,3 +40,14 @@ test('open refuses dirty scenes and confirms the asset UUID when clean', async (
     assert.equal(calls.some((call) => call[1] === 'open-scene'), false);
     assert.deepEqual(await fake().commands.open_scene(args), { uuid: 'other', url: args.asset_url });
 });
+
+test('resolves exact asset UUIDs inside the project asset database', async () => {
+    const uuid = '4fa0c820-429c-5f5a-b680-4466e1d93c7f';
+    const find = (url) => editorCommands(async () => ({
+        uuid, url, type: 'cc.SceneAsset', name: 'Other', importer: 'scene', isDirectory: false,
+    }), async () => ({}));
+    const result = await find('db://assets/Other.scene').get_asset_info({ asset_url: uuid });
+    assert.equal(result.uuid, uuid);
+    assert.equal(result.url, 'db://assets/Other.scene');
+    await assert.rejects(() => find('db://internal/scene').get_asset_info({ asset_url: uuid }), { code: 'not_found' });
+});

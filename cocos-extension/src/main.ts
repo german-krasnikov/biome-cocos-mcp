@@ -27,30 +27,57 @@ async function scene(command: string, args: Args): Promise<unknown> {
     return reply.result;
 }
 
-async function probe() {
-    const status = {
-        protocol_version: PROTOCOL_VERSION,
-        project_path: projectPath,
-        editor_version: Editor.App.version,
-        generation: bridge?.generation ?? '',
-        main_build_id: BUILD_ID,
-        scene_build_id: null as string | null,
-        scene_ready: false,
-    };
-    let error = null;
+type SceneProbe = { scene_build_id: string | null; scene_ready: boolean; error: string | null };
+let activeProbe: Promise<SceneProbe> | undefined;
+
+async function queryScene(): Promise<SceneProbe> {
     try {
         if (!await Editor.Message.request('scene', 'query-is-ready')) {
             throw new CommandError('not_ready', 'Creator scene is not ready');
         }
         const identity = await scene('identity', {}) as SceneIdentity;
-        status.scene_build_id = identity.scene_build_id;
-        status.scene_ready = identity.scene_ready && identity.scene_build_id === BUILD_ID;
-        if (identity.scene_build_id !== BUILD_ID) error = 'Creator has different builds loaded for main and scene';
-        else if (!identity.scene_ready) error = 'Creator has no active scene';
+        const matching = identity.scene_build_id === BUILD_ID;
+        return {
+            scene_build_id: identity.scene_build_id,
+            scene_ready: identity.scene_ready && matching,
+            error: !matching ? 'Creator has different builds loaded for main and scene'
+                : identity.scene_ready ? null : 'Creator has no active scene',
+        };
     } catch (reason) {
-        error = reason instanceof Error ? reason.message : String(reason);
+        return {
+            scene_build_id: null, scene_ready: false,
+            error: reason instanceof Error ? reason.message : String(reason),
+        };
     }
-    return { status, error };
+}
+
+async function probe() {
+    activeProbe ??= queryScene().finally(() => { activeProbe = undefined; });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+        const { scene_build_id, scene_ready, error } = await Promise.race([
+            activeProbe,
+            new Promise<SceneProbe>((resolve) => {
+                timer = setTimeout(() => resolve({
+                    scene_build_id: null, scene_ready: false, error: 'Creator scene IPC is still starting',
+                }), 1_500);
+            }),
+        ]);
+        return {
+            error,
+            status: {
+                protocol_version: PROTOCOL_VERSION,
+                project_path: projectPath,
+                editor_version: Editor.App.version,
+                generation: bridge?.generation ?? '',
+                main_build_id: BUILD_ID,
+                scene_build_id,
+                scene_ready,
+            },
+        };
+    } finally {
+        clearTimeout(timer);
+    }
 }
 
 async function getStatus() {

@@ -30,3 +30,20 @@ test('bounded tree is explicit and inactive child active flag stays local', () =
     assert.equal(tree.root.children.length, 999);
     assert.equal(tree.root.children[0].active, false);
 });
+
+test('editor helper subtrees are absent from tree, search and direct UUID reads', () => {
+    class FixtureNode {
+        static Flags = { DontSave: 8, HideInHierarchy: 1024 };
+        constructor(uuid, name, children = [], hideFlags = 0) {
+            Object.assign(this, node(uuid, name, children), { hideFlags });
+        }
+    }
+    const hidden = new FixtureNode('helper', 'Helper', [
+        new FixtureNode('injected', 'Injected'),
+    ], FixtureNode.Flags.HideInHierarchy);
+    const visible = new FixtureNode('public', 'Public');
+    const active = new FixtureNode('scene', 'Test', [hidden, visible, new FixtureNode('unsaved', 'Unsaved', [], 8)]);
+    assert.deepEqual(sceneCommand(active, 'get_scene_tree', { depth: 2 }).root.children.map(({ name }) => name), ['Public']);
+    assert.deepEqual(sceneCommand(active, 'find_nodes', { pattern: '*' }).nodes.map(({ name }) => name), ['Public']);
+    assert.throws(() => sceneCommand(active, 'get_node_properties', { node_uuid: 'injected' }), { code: 'not_found' });
+});

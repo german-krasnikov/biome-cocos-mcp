@@ -12,7 +12,7 @@ export function encodeFrame(value: unknown): Buffer {
     return Buffer.concat([header, body]);
 }
 
-export function decodeFrames(receive: (value: unknown) => void): (chunk: Buffer) => void {
+export function decodeFrames(receive: (value: unknown, length: number) => void): (chunk: Buffer) => void {
     const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
     const header = Buffer.alloc(4);
     let headerBytes = 0;
@@ -36,10 +36,11 @@ export function decodeFrames(receive: (value: unknown) => void): (chunk: Buffer)
             offset = end;
             if (bodyBytes < body.length) continue;
             const value: unknown = JSON.parse(decoder.decode(body));
+            const length = body.length;
             body = undefined;
             headerBytes = 0;
             bodyBytes = 0;
-            receive(value);
+            receive(value, length);
         }
     };
 }

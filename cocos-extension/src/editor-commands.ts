@@ -39,9 +39,13 @@ export function editorCommands(request: Request, scene: SceneRequest) {
     }
 
     async function assetInfo(value: unknown): Promise<AssetInfo> {
-        const url = resourcePath(value);
-        const asset = await request('asset-db', 'query-asset-info', url);
-        if (!asset || asset.url !== url) throw new CommandError('not_found', `Asset ${url} was not found`);
+        const byId = typeof value === 'string' && /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}(?:@[a-f0-9]+)?$/i.test(value);
+        const identifier = byId ? value.toLowerCase() : resourcePath(value);
+        const asset = await request('asset-db', 'query-asset-info', identifier);
+        const exact = asset && (byId ? asset.uuid === identifier : asset.url === identifier);
+        if (!exact || !(asset.url === ASSET_ROOT || asset.url.startsWith(ASSET_ROOT + '/'))) {
+            throw new CommandError('not_found', `Asset ${identifier} was not found`);
+        }
         return asset;
     }
 
