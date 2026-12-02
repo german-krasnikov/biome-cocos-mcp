@@ -2,6 +2,8 @@
 
 import argparse
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 from pprint import pformat
@@ -9,6 +11,7 @@ from pprint import pformat
 DSL = Path(__file__).resolve().parent
 ROOT = DSL.parent
 SOURCE = DSL / "cocos-tools.biome"
+EXPECTATIONS = DSL / "cocos-tool-expectations.core-data"
 PYTHON = ROOT / "server/src/cocos_mcp/tools"
 TYPESCRIPT = ROOT / "cocos-extension/src/generated"
 sys.path.insert(0, str(ROOT.parent / "biome-game-engine-core-mcp/dsl"))
@@ -36,6 +39,33 @@ def project_specs(tools: list[dict]) -> dict:
             args[arg["name"]] = spec
         specs[name] = {"effect": tool["effect"], "args": args}
     return specs
+
+
+def verify_expectations(specs: dict) -> None:
+    toolchain = Path(os.environ.get("BIOME_DSL_ROOT", ROOT.parent / "biome-dsl"))
+    cli = toolchain / "implementations/typescript/packages/biome/src/bin.mjs"
+    records = json.loads(subprocess.check_output([
+        os.environ.get("BIOME_NODE", "node"), str(cli.resolve()),
+        "read", str(EXPECTATIONS), "--format", "json",
+    ]))
+    expected = {}
+    for record in records:
+        case = record["value"]
+        name = case["id"]
+        if record["tag"] != "TOOL" or name in expected:
+            raise ValueError(f"Invalid or duplicate TOOL expectation: {name}")
+        expected[name] = case
+    for name in sorted(specs.keys() | expected.keys()):
+        actual = specs.get(name)
+        example = None if actual is None else {
+            "id": name, "effect": actual["effect"],
+            "args": [
+                {"name": arg, **{key: value for key, value in spec.items() if key != "required"}}
+                for arg, spec in actual["args"].items()
+            ],
+        }
+        if example != expected.get(name):
+            raise ValueError(f"Catalog expectation for {name}: expected {expected.get(name)!r}, got {example!r}")
 
 
 def generate_server(tools: list[dict]) -> str:
@@ -86,6 +116,7 @@ def main() -> int:
         )
     tools = read_tool_catalog(SOURCE, NO_DEFAULT)
     specs = project_specs(tools)
+    verify_expectations(specs)
     outputs = {
         PYTHON / "_generated_catalog.py": f"# {HEADER}\n\nTOOL_SPECS = {pformat(specs, sort_dicts=False)}\n",
         PYTHON / "_generated_server.py": generate_server(tools),
@@ -96,7 +127,7 @@ def main() -> int:
     }
     if not emit(outputs, check=check):
         return 1
-    sources = [DSL / "biome.project", DSL / "project.lock", SOURCE, Path(__file__).resolve()]
+    sources = [DSL / "biome.project", DSL / "project.lock", SOURCE, EXPECTATIONS, Path(__file__).resolve()]
     lock = content_lock(ROOT, sources, list(outputs))
     return int(not emit({DSL / "content-lock.json": lock}, check=check))
 

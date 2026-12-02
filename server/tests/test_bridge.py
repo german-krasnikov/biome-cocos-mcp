@@ -8,6 +8,7 @@ import pytest
 from biome_editor.errors import CommandTimeoutError, EditorUnavailableError
 from biome_mcp.transport.framing import frame_read, frame_write
 from cocos_mcp.bridge import CocosBridge, EditorCommandError, UnknownMutationResult
+from cocos_mcp.discovery import discover
 
 
 def record(project, port, generation, *, pid=None):
@@ -187,3 +188,20 @@ async def test_waiting_can_be_cancelled_or_expire(tmp_path, cancel):
             with pytest.raises(CommandTimeoutError):
                 await bridge.send("get_scene_tree", {}, timeout=0.1)
         assert not bridge.connected
+
+
+def test_cleans_only_valid_dead_records_owned_by_project(tmp_path):
+    dead = 2**31 - 1
+    stale = record(tmp_path, 20011, "stale", pid=dead)
+    live = record(tmp_path, 20012, "live")
+    malformed = record(tmp_path, 20013, "malformed", pid=dead)
+    malformed.write_text("{")
+    foreign = record(tmp_path, 20014, "foreign", pid=dead)
+    foreign.write_text(foreign.read_text().replace(str(tmp_path), "/different/project"))
+    symlink = stale.with_name("port-link.json")
+    target = tmp_path / "outside.json"
+    target.write_text(stale.read_text().replace('"stale"', '"link"'))
+    symlink.symlink_to(target)
+    assert [endpoint.port for endpoint in discover(tmp_path, None)] == [20012]
+    assert not stale.exists()
+    assert all(path.exists() for path in (live, malformed, foreign, symlink, target))

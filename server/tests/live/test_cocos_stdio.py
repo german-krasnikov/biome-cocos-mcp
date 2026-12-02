@@ -1,5 +1,6 @@
 """Acceptance against the disposable Creator project through installed MCP stdio."""
 
+import json
 import os
 from pathlib import Path
 from uuid import uuid4
@@ -11,6 +12,9 @@ from ..stdio import call, expect_error, tool_session
 pytestmark = pytest.mark.live
 MAIN_SCENE = "db://assets/Main.scene"
 OTHER_SCENE = "db://assets/Other.scene"
+MAIN_UUID = "9c52a956-a3ee-5c66-9219-550e95968a22"
+OTHER_UUID = "4fa0c820-429c-5f5a-b680-4466e1d93c7f"
+CANONICAL_PROJECT = (Path(__file__).resolve().parents[3] / "test-project").resolve()
 
 
 async def assert_editor_identity(session, project, main_build, scene_build):
@@ -39,6 +43,8 @@ async def assert_fixture_reads(session, main, other):
     assert {main, other} <= {asset["url"] for asset in assets["assets"]}
     main_info = await call(session, "get_asset_info", asset_url=main)
     assert main_info["url"] == main and main_info["type"] == "cc.SceneAsset"
+    assert main_info["uuid"] == MAIN_UUID
+    assert (await call(session, "get_asset_info", asset_url=other))["uuid"] == OTHER_UUID
     main_by_uuid = await call(session, "get_asset_info", asset_url=main_info["uuid"])
     assert main_by_uuid == main_info
     opened = await call(session, "open_scene", asset_url=main_info["uuid"])
@@ -94,9 +100,17 @@ async def test_editor_workflow_over_installed_stdio():
     required = ("COCOS_MCP_PROJECT_PATH", "COCOS_MCP_EXPECTED_MAIN_BUILD_ID", "COCOS_MCP_EXPECTED_SCENE_BUILD_ID")
     assert all(os.environ.get(key) for key in required), f"Set {', '.join(required)} for the live fixture"
     project = Path(os.environ[required[0]]).resolve()
+    assert not project.is_relative_to(CANONICAL_PROJECT), "Use a disposable copy of test-project"
+    main = os.environ.get("COCOS_MCP_LIVE_SCENE", MAIN_SCENE)
+    other = os.environ.get("COCOS_MCP_LIVE_OTHER_SCENE", OTHER_SCENE)
+    for url, uuid in ((main, MAIN_UUID), (other, OTHER_UUID)):
+        assert url.startswith("db://assets/") and url.endswith(".scene"), url
+        relative_url = url.removeprefix("db://assets/")
+        meta = (project / "assets" / f"{relative_url}.meta").resolve()
+        assert meta.is_relative_to(project / "assets"), meta
+        assert json.loads(meta.read_text(encoding="utf-8"))["uuid"] == uuid, meta
+
     async with tool_session({required[0]: str(project)}) as session:
         await assert_editor_identity(session, project, os.environ[required[1]], os.environ[required[2]])
-        main = os.environ.get("COCOS_MCP_LIVE_SCENE", MAIN_SCENE)
-        other = os.environ.get("COCOS_MCP_LIVE_OTHER_SCENE", OTHER_SCENE)
         parent = await assert_fixture_reads(session, main, other)
         await assert_fixture_writes(session, main, other, parent)

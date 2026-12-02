@@ -2,8 +2,9 @@
   "schema": 1,
   "sources": {
     "dsl/biome.project": "sha256:2fb6b863284ea10136223d70c79901d3b47bfc21c1e1c9e351b10901c594e06c",
+    "dsl/cocos-tool-expectations.core-data": "sha256:df51096f38e707acd1cf724dcd6622d02caf7b1e2febd621c0368efa699f4e14",
     "dsl/cocos-tools.biome": "sha256:8d27ead8cbb8de5c60cc1b8da433d3cbccfa1edb819fbfde6df1392228a8a704",
-    "dsl/generate.py": "sha256:504030104451ac815d9de5e80932a461375c7b8b00c8da8e71fd5711cedea469",
+    "dsl/generate.py": "sha256:ae807b5191579a9a8b7ef1f5aaf5cec5febb72044050850f4d295047ea698a80",
     "dsl/project.lock": "sha256:b13ee53598750e958d332eb1e8fc65b2d6774cbc005aea4df021f4e1229e205d"
   },
   "targets": {

@@ -1,0 +1,15 @@
+# Public contract examples. Missing defaults declare required parameters.
+TOOL {id: get_editor_status effect: RO args: []}
+TOOL {id: get_scene_tree effect: RO args: [{name: depth type: int default: 3}]}
+TOOL {id: find_nodes effect: RO args: [{name: pattern type: string}]}
+TOOL {id: get_node_properties effect: RO args: [{name: node_uuid type: string}]}
+TOOL {id: list_assets effect: RO args: [
+  {name: path type: string default: "db://assets"}
+  {name: pattern type: string default: ""}
+]}
+TOOL {id: get_asset_info effect: RO args: [{name: asset_url type: string}]}
+TOOL {id: open_scene effect: RW args: [{name: asset_url type: string}]}
+TOOL {id: save_scene effect: RW args: []}
+TOOL {id: create_node effect: RW args: [{name: name type: string} {name: parent_uuid type: string default: ""}]}
+TOOL {id: rename_node effect: RW_IDEM args: [{name: node_uuid type: string} {name: name type: string}]}
+TOOL {id: delete_node effect: DEL args: [{name: node_uuid type: string}]}

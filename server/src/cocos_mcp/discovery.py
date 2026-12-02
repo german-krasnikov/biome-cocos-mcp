@@ -2,8 +2,10 @@
 
 import json
 import os
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
+from stat import S_ISREG
 
 from biome_editor.errors import EditorUnavailableError
 from biome_editor.port_resolver import is_valid_port
@@ -28,18 +30,28 @@ def _pid_is_live(pid: int) -> bool:
 
 def _read_record(path: Path, project: Path) -> tuple[int, Endpoint] | None:
     try:
-        stat = path.stat()
+        stat = path.lstat()
+        if not S_ISREG(stat.st_mode):
+            return None
         record = json.loads(path.read_text(encoding="utf-8"))
         port, pid, generation = (record[key] for key in ("port", "pid", "generation"))
         if (
-            record["project_path"] == str(project)
+            set(record) == {"project_path", "port", "pid", "generation"}
+            and record["project_path"] == str(project)
             and type(port) is int and is_valid_port(port)
             and type(pid) is int and 0 < pid < 2**31
             and isinstance(generation, str) and generation
             and path.name == f"port-{generation}.json"
-            and _pid_is_live(pid)
         ):
-            return stat.st_mtime_ns, Endpoint(port, generation, pid)
+            if _pid_is_live(pid):
+                return stat.st_mtime_ns, Endpoint(port, generation, pid)
+            # The editor publishes each generation atomically. Preserve a replacement.
+            with suppress(OSError):
+                current = path.lstat()
+                if (current.st_dev, current.st_ino, current.st_ctime_ns) == (
+                    stat.st_dev, stat.st_ino, stat.st_ctime_ns,
+                ):
+                    path.unlink()
     except (OSError, ValueError, TypeError, KeyError):
         pass
     return None
@@ -47,10 +59,8 @@ def _read_record(path: Path, project: Path) -> tuple[int, Endpoint] | None:
 
 def discover(project: Path, override: str | int | None) -> list[Endpoint]:
     directory = project / "temp" / "biome-mcp"
-    records = [
-        record for path in directory.glob("port-*.json")
-        if (record := _read_record(path, project)) is not None
-    ]
+    paths = directory.glob("port-*.json") if not (directory.is_symlink() or directory.parent.is_symlink()) else ()
+    records = [record for path in paths if (record := _read_record(path, project)) is not None]
     endpoints = [entry for _, entry in sorted(records, key=lambda item: item[0], reverse=True)]
     if override is not None:
         try:
