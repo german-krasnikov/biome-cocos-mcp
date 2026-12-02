@@ -1,0 +1,41 @@
+# Scene and asset operations. Missing defaults declare required parameters.
+TOOL {id: get_node_path effect: RO args: [{name: node_uuid type: string}]}
+TOOL {id: get_node_ancestors effect: RO args: [{name: node_uuid type: string}]}
+TOOL {id: get_node_children effect: RO args: [{name: node_uuid type: string}]}
+TOOL {id: get_node_descendants effect: RO args: [{name: node_uuid type: string} {name: depth type: int default: 8}]}
+TOOL {id: resolve_node_path effect: RO args: [{name: path type: string}]}
+TOOL {id: find_nodes_with_component effect: RO args: [{name: component_type type: string}]}
+TOOL {id: describe_node effect: RO args: [{name: node_uuid type: string}]}
+TOOL {id: get_local_transform effect: RO args: [{name: node_uuid type: string}]}
+TOOL {id: get_world_transform effect: RO args: [{name: node_uuid type: string}]}
+TOOL {id: get_spatial_context effect: RO args: [{name: node_uuid type: string} {name: radius type: float default: 10.0}]}
+TOOL {id: set_transform effect: RW_IDEM args: [{name: node_uuid type: string} {name: transform type: dict}]}
+TOOL {id: reset_node_transform effect: RW_IDEM args: [{name: node_uuid type: string}]}
+TOOL {id: transform_point_to_local effect: RO args: [{name: node_uuid type: string} {name: point type: list}]}
+TOOL {id: transform_point_to_world effect: RO args: [{name: node_uuid type: string} {name: point type: list}]}
+TOOL {id: get_node_property effect: RO args: [{name: node_uuid type: string} {name: property type: string}]}
+TOOL {id: set_node_property effect: RW_IDEM args: [{name: node_uuid type: string} {name: property type: string} {name: value type: any}]}
+TOOL {id: set_node_active effect: RW_IDEM args: [{name: node_uuid type: string} {name: active type: bool}]}
+TOOL {id: reparent_node effect: RW_IDEM args: [{name: node_uuid type: string} {name: parent_uuid type: string default: ""} {name: keep_world_transform type: bool default: true}]}
+TOOL {id: duplicate_node effect: RW args: [{name: node_uuid type: string}]}
+TOOL {id: instance_scene effect: RW args: [{name: asset_url type: string} {name: parent_uuid type: string default: ""}]}
+TOOL {id: call_method effect: RO args: [{name: node_uuid type: string} {name: method type: string} {name: target_uuid type: string default: ""}]}
+TOOL {id: get_scene_statistics effect: RO args: []}
+TOOL {id: get_scene_fingerprint effect: RO args: []}
+TOOL {id: capture_scene_snapshot effect: RO args: []}
+TOOL {id: diff_scene_snapshot effect: RO args: [{name: snapshot type: dict}]}
+TOOL {id: verify_node_exists effect: RO args: [{name: node_uuid type: string}]}
+TOOL {id: verify_node_transform effect: RO args: [{name: node_uuid type: string} {name: field type: string} {name: expected type: list} {name: tolerance type: float default: 0.001}]}
+TOOL {id: verify_node_component effect: RO args: [{name: node_uuid type: string} {name: component_type type: string}]}
+TOOL {id: verify_scene_contract effect: RO args: [{name: contract type: dict}]}
+TOOL {id: run_tests effect: RW args: [{name: contract type: dict} {name: filter type: string default: ""} {name: mode type: string default: "editor"}]}
+TOOL {id: get_test_run effect: RO args: [{name: run_id type: string}]}
+TOOL {id: list_scene_test_runs effect: RO args: []}
+TOOL {id: get_asset_dependencies effect: RO args: [{name: asset_url type: string} {name: kind type: string default: "all"}]}
+TOOL {id: get_asset_users effect: RO args: [{name: asset_url type: string} {name: kind type: string default: "all"}]}
+TOOL {id: get_asset_meta_summary effect: RO args: [{name: asset_url type: string}]}
+TOOL {id: resolve_asset_url effect: RO args: [{name: asset_uuid type: string}]}
+TOOL {id: filter_assets_by_type effect: RO args: [{name: asset_type type: string} {name: path type: string default: "db://assets"}]}
+TOOL {id: validate_references effect: RO args: []}
+TOOL {id: scan_scene effect: RO args: []}
+TOOL {id: verify_after_change effect: RO args: []}

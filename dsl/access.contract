@@ -1,0 +1,11 @@
+CONTRACT cocos-editor-access
+COVERAGE declared-scope
+MODULE ../cocos-extension/src/editor-extra-settings.ts
+FACT access.recovery bool
+FACT access.security enum=all,read_only,protect_delete
+FACT access.effect enum=RO,RW,RW_IDEM,DEL
+FACT access.legacyDelete bool
+FACT access.override enum=inherit,allow,deny
+FACT access.preset enum=all,read_only,no_visuals
+FACT access.visual bool
+INPUT allowTool access.recovery access.security access.effect access.legacyDelete access.override access.preset access.visual

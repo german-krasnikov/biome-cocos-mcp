@@ -7,24 +7,35 @@ END
 
 TOOL get_scene_tree SCENE RO "Inspect the active scene hierarchy."
   FORWARD
+  TAG scene_ready
+  IFACE scene_graph
+  FUNC get_tree
   LEVEL ALWAYS
   ARG depth int DEFAULT 3 "Maximum depth from the root (0 returns only the root)"
 END
 
 TOOL find_nodes SCENE RO "Find nodes by a glob matching their names."
   FORWARD
+  TAG scene_ready
+  IFACE scene_graph
+  FUNC find_nodes
   LEVEL ALWAYS
   ARG pattern str "Name glob"
 END
 
 TOOL get_node_properties SCENE RO "Inspect local transforms and components of a node."
   FORWARD
+  TAG scene_ready
+  IFACE property_system
+  FUNC get_properties
   LEVEL ALWAYS
   ARG node_uuid str "UUID of a node in the active scene"
 END
 
 TOOL list_assets ASSETS RO "Browse assets below a project Asset DB folder."
   FORWARD
+  IFACE asset_manager
+  FUNC list_assets
   LEVEL ALWAYS
   ARG path str DEFAULT 'db://assets' "Asset DB folder URL"
   ARG pattern str DEFAULT '' "Optional glob filter"
@@ -32,23 +43,33 @@ END
 
 TOOL get_asset_info ASSETS RO "Inspect a specific asset by URL or UUID."
   FORWARD
+  IFACE asset_manager
+  FUNC get_asset_info
   LEVEL ALWAYS
   ARG asset_url str "Asset DB URL or UUID"
 END
 
 TOOL open_scene SCENE RW "Open a scene when the active scene has no unsaved changes."
   FORWARD
+  IFACE scene_graph
+  FUNC open_scene
   LEVEL ALWAYS
   ARG asset_url str "Scene Asset DB URL or UUID"
 END
 
 TOOL save_scene SCENE RW "Persist the active scene through Creator."
   FORWARD
+  TAG scene_ready
+  IFACE scene_graph
+  FUNC save_scene
   LEVEL ALWAYS
 END
 
 TOOL create_node SCENE RW "Add an empty node to the active scene."
   FORWARD
+  TAG scene_ready
+  IFACE scene_graph
+  FUNC create_node
   LEVEL ALWAYS
   ARG name str "New node name"
   ARG parent_uuid str DEFAULT '' "Parent UUID, or empty for the scene root"
@@ -56,6 +77,9 @@ END
 
 TOOL rename_node SCENE RW_IDEM "Change a node name in the active scene."
   FORWARD
+  TAG scene_ready
+  IFACE node_ops
+  FUNC rename
   LEVEL ALWAYS
   ARG node_uuid str "UUID of a node in the active scene"
   ARG name str "New node name"
@@ -63,6 +87,27 @@ END
 
 TOOL delete_node SCENE DEL "Remove a node from the active scene."
   FORWARD
+  TAG scene_ready
+  IFACE scene_graph
+  FUNC delete_node
   LEVEL ALWAYS
   ARG node_uuid str "UUID of a node in the active scene"
+END
+TOOL execute_batch BATCH RW "Run a validated batch of scene reads or atomic supported property edits."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE batch_system
+  FUNC execute_batch
+  ARG commands list "Up to 64 objects with cmd and args; inspect get_capabilities for supported batch writes"
+END
+
+TOOL get_capabilities EDITOR RO "List Cocos tools, native contract mappings and batch support by category."
+  FORWARD
+  LEVEL ALWAYS
+END
+
+TOOL describe_tool EDITOR RO "Inspect the exact arguments, defaults, category and effect of a Cocos tool."
+  FORWARD
+  LEVEL ALWAYS
+  ARG tool_name str "Public tool name"
 END

@@ -1,0 +1,27 @@
+SETTING {key: general.designResolution.width type: int min: 1 max: 16384}
+SETTING {key: general.designResolution.height type: int min: 1 max: 16384}
+SETTING {key: general.designResolution.fitWidth type: bool}
+SETTING {key: general.designResolution.fitHeight type: bool}
+SETTING {key: general.highQuality type: bool}
+SETTING {key: general.downloadMaxConcurrency type: int min: 1 max: 256}
+SETTING {key: physics.gravity.x type: float min: -100000 max: 100000}
+SETTING {key: physics.gravity.y type: float min: -100000 max: 100000}
+SETTING {key: physics.gravity.z type: float min: -100000 max: 100000}
+SETTING {key: physics.allowSleep type: bool}
+SETTING {key: physics.sleepThreshold type: float min: 0 max: 10000}
+SETTING {key: physics.autoSimulation type: bool}
+SETTING {key: physics.fixedTimeStep type: float min: 0.000001 max: 1}
+SETTING {key: physics.maxSubSteps type: int min: 1 max: 1000}
+SETTING {key: fbx.material.smart type: bool}
+PRESET {name: Full selection: all}
+PRESET {name: Minimal selection: read_only}
+PRESET {name: NoVisuals selection: no_visuals}
+SECURITY {name: Strict effect_filter: read_only}
+SECURITY {name: Standard effect_filter: protect_delete}
+SECURITY {name: AllowAll effect_filter: all}
+WRITE_EXTENSION {extension: ".json"}
+WRITE_EXTENSION {extension: ".txt"}
+WRITE_EXTENSION {extension: ".csv"}
+WRITE_EXTENSION {extension: ".tsv"}
+VISUAL {tool: screenshot}
+VISUAL {tool: screenshot_game}

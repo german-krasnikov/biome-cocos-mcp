@@ -1,0 +1,318 @@
+SURFACE tools
+
+TOOL get_node_path SCENE RO "Return the scene-relative path of a node, percent-escaping names and marking duplicate siblings."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+END
+
+TOOL get_node_ancestors SCENE RO "List a node’s ancestors from its parent to the scene root."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+END
+
+TOOL get_node_children SCENE RO "List direct children of an active-scene node in hierarchy order."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+END
+
+TOOL get_node_descendants SCENE RO "List descendants in hierarchy order up to a depth limit."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG depth int DEFAULT 8 "Maximum descent from this node, between 1 and 64"
+END
+
+TOOL resolve_node_path SCENE RO "Resolve an absolute scene-relative path to a node UUID."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG path str "Percent-escaped path from get_node_path, or / for the root"
+END
+
+TOOL find_nodes_with_component SCENE RO "Find active-scene nodes containing a registered component type."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG component_type str "Registered Cocos class name such as cc.Camera"
+END
+
+TOOL describe_node SCENE RO "Describe a node’s hierarchy, activation, transforms, layer and component identities."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE node_ops
+  FUNC describe
+  ARG node_uuid str "Node UUID in the active scene"
+END
+
+TOOL get_local_transform TRANSFORM RO "Return node-local position, Euler angles in degrees and scale."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+END
+
+TOOL get_world_transform TRANSFORM RO "Return world position, quaternion rotation and scale from Cocos."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+END
+
+TOOL get_spatial_context TRANSFORM RO "Return local and world transforms and siblings within a world-space radius."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE transform_system
+  FUNC get_spatial_context
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG radius float DEFAULT 10.0 "Maximum world-space distance to siblings"
+END
+
+TOOL set_transform TRANSFORM RW_IDEM "Update the specified local transform fields in one Creator undo recording."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE transform_system
+  FUNC set_transform
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG transform dict "Any of position, rotation (Euler degrees) and scale, each an XYZ array"
+END
+
+TOOL reset_node_transform TRANSFORM RW_IDEM "Restore local position and rotation to zero and scale to one."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+END
+
+TOOL transform_point_to_local TRANSFORM RO "Convert a world-space point into a node’s local coordinate system."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG point list "XYZ array of three numbers"
+END
+
+TOOL transform_point_to_world TRANSFORM RO "Convert a node-local point into world coordinates."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG point list "XYZ array of three numbers"
+END
+
+TOOL get_node_property PROPERTIES RO "Read a Creator Inspector property of an active-scene node."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG property str "One of name, active, layer, position, rotation, scale or mobility"
+END
+
+TOOL set_node_property PROPERTIES RW_IDEM "Set a supported Creator Inspector property with undo recording."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE property_system
+  FUNC set_property
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG property str "One of name, active, layer, position, rotation, scale or mobility"
+  ARG value Any "Typed value, with vectors given as XYZ arrays and rotation in degrees"
+END
+
+TOOL set_node_active SCENE RW_IDEM "Set the node’s own activation flag with Creator undo support."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG active bool "Desired node-local activation"
+END
+
+TOOL reparent_node SCENE RW_IDEM "Move a node to another parent through Creator’s hierarchy editor."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE node_ops
+  FUNC reparent
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG parent_uuid str DEFAULT '' "Parent node UUID, or empty for the scene root"
+  ARG keep_world_transform bool DEFAULT True "Preserve world-space transform during the move"
+END
+
+TOOL duplicate_node SCENE RW "Duplicate a node and its subtree with Creator undo support."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE node_ops
+  FUNC duplicate
+  ARG node_uuid str "Node UUID in the active scene"
+END
+
+TOOL instance_scene SCENE RW "Instantiate a project prefab into the active scene through Creator."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE scene_graph
+  FUNC instance_scene
+  ARG asset_url str "Project Asset Database URL or UUID"
+  ARG parent_uuid str DEFAULT '' "Parent node UUID, or empty for the scene root"
+END
+
+TOOL call_method SCENE RO "Run the allowlisted read-only Cocos node methods getSiblingIndex or isChildOf."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE node_ops
+  FUNC call_method
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG method str "getSiblingIndex or isChildOf"
+  ARG target_uuid str DEFAULT '' "Ancestor UUID required by isChildOf"
+END
+
+TOOL get_scene_statistics SCENE RO "Count scene nodes, inactive nodes, hierarchy depth and component types."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+END
+
+TOOL get_scene_fingerprint SCENE RO "Hash node hierarchy, local transforms, activation, layer and component identities."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+END
+
+TOOL capture_scene_snapshot SCENE RO "Capture node hierarchy, local transforms, activation, layer and component identities for later comparison."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+END
+
+TOOL diff_scene_snapshot SCENE RO "Compare a captured snapshot with the active scene and report added, removed and changed nodes."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG snapshot dict "Snapshot object returned by capture_scene_snapshot"
+END
+
+TOOL verify_node_exists VERIFY RO "Check whether a UUID identifies a node in the active scene."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+END
+
+TOOL verify_node_transform VERIFY RO "Compare a local node transform field against an expected XYZ vector."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG field str "position, rotation_euler or scale"
+  ARG expected list "Expected XYZ vector; Euler rotation uses degrees"
+  ARG tolerance float DEFAULT 0.001 "Allowed absolute per-axis error"
+END
+
+TOOL verify_node_component VERIFY RO "Check whether a node has a component of the requested registered type."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG component_type str "Registered Cocos class name such as cc.Camera"
+END
+
+TOOL verify_scene_contract VERIFY RO "Evaluate named node assertions against the active scene."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG contract dict "Map from test name to {node_uuid, expectation}; supported fields are exists, name, parent_uuid, active, component, position, rotation_euler and scale"
+END
+
+TOOL run_tests TESTING RW "Run named assertions against the active Editor scene and retain the result for this extension session."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE testing_system
+  FUNC run_tests
+  ARG contract dict "Map from test name to {node_uuid, expectation}; supported fields are exists, name, parent_uuid, active, component, position, rotation_euler and scale"
+  ARG filter str DEFAULT '' "Run test names containing this text; empty runs all"
+  ARG mode str DEFAULT 'editor' "Editor scene contract test mode"
+END
+
+TOOL get_test_run TESTING RO "Get a scene-contract test result retained in this extension session."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE testing_system
+  FUNC get_test_run
+  ARG run_id str "Run ID returned by run_tests"
+END
+
+TOOL list_scene_test_runs TESTING RO "List summaries for the most recent twenty scene-contract test runs in this extension session."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+END
+
+TOOL get_asset_dependencies ASSETS RO "List direct dependency UUIDs indexed for a project asset."
+  FORWARD
+  LEVEL ALWAYS
+  ARG asset_url str "Project Asset Database URL or UUID"
+  ARG kind str DEFAULT 'all' "Asset Database link kind: asset, script or all"
+END
+
+TOOL get_asset_users ASSETS RO "List assets or scripts that directly use a project asset."
+  FORWARD
+  LEVEL ALWAYS
+  ARG asset_url str "Project Asset Database URL or UUID"
+  ARG kind str DEFAULT 'all' "Asset Database link kind: asset, script or all"
+END
+
+TOOL get_asset_meta_summary ASSETS RO "Summarize project asset import metadata and registered sub-assets."
+  FORWARD
+  LEVEL ALWAYS
+  ARG asset_url str "Project Asset Database URL or UUID"
+END
+
+TOOL resolve_asset_url ASSETS RO "Resolve a project asset UUID to its exact Asset Database URL."
+  FORWARD
+  LEVEL ALWAYS
+  ARG asset_uuid str "Expanded Creator asset UUID, optionally with a sub-asset ID"
+END
+
+TOOL filter_assets_by_type ASSETS RO "List project assets of an exact registered type under a folder."
+  FORWARD
+  LEVEL ALWAYS
+  ARG asset_type str "Exact asset type such as cc.SceneAsset"
+  ARG path str DEFAULT 'db://assets' "Literal Asset Database folder URL"
+END
+
+TOOL validate_references VERIFY RO "Check project asset references in the active scene and count missing references as errors."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE verify_system
+  FUNC validate_references
+END
+
+TOOL scan_scene VERIFY RO "Audit an active scene for broken asset references, missing scripts and hierarchy naming issues."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE verify_system
+  FUNC scan_scene
+END
+
+TOOL verify_after_change VERIFY RO "Check active-scene asset references and Creator’s latest observed compilation status."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE verify_system
+  FUNC verify_after_change
+END

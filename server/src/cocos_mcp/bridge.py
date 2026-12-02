@@ -3,6 +3,7 @@
 import asyncio
 import json
 import os
+from collections.abc import Callable
 from contextlib import suppress
 from pathlib import Path
 from typing import Any
@@ -53,6 +54,8 @@ class CocosBridge(IEditorBridge):
             field: os.environ.get(f"COCOS_MCP_EXPECTED_{field.upper()}")
             for field in ("main_build_id", "scene_build_id")
         }
+        self.on_domain_reload: Callable[[], None] | None = None
+        self._generation: str | None = None
         self._lock = asyncio.Lock()
         self._reader: asyncio.StreamReader | None = None
         self._writer: asyncio.StreamWriter | None = None
@@ -93,6 +96,10 @@ class CocosBridge(IEditorBridge):
                         apply_socket_options(self._writer.get_extra_info("socket"))
                         hello = await self._exchange("hello", {})
                         self._verify_hello(hello, endpoint)
+                    old_generation = self._generation
+                    self._generation = hello["generation"]
+                    if old_generation is not None and old_generation != self._generation and self.on_domain_reload:
+                        self.on_domain_reload()
                     self._endpoint = endpoint
                     self._last_error = None
                     return

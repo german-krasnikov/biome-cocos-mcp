@@ -5,14 +5,14 @@ from contextlib import asynccontextmanager
 from biome_mcp.mcp.compose import CompactMCP, strip_titles
 
 from .bridge import CocosBridge
-from .tools._generated_server import register_all
+from .plugins import PluginHost, register_domains
 
 
 def _close_argument_schema(_name: str, schema: dict) -> None:
     schema.setdefault("additionalProperties", False)
 
 
-def create_server(bridge: CocosBridge | None = None) -> CompactMCP:
+def create_server(bridge: CocosBridge | None = None, *, plugin_host: PluginHost | None = None) -> CompactMCP:
     bridge = bridge if bridge is not None else CocosBridge()
 
     @asynccontextmanager
@@ -28,7 +28,8 @@ def create_server(bridge: CocosBridge | None = None) -> CompactMCP:
         reject_unknown_args=True,
         lifespan=lifespan,
     )
-    register_all(server, bridge)
+    host = register_domains(server, bridge, plugin_host)
+    bridge.on_domain_reload = host.on_domain_reload
     return server
 
 

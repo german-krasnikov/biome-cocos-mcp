@@ -1,0 +1,34 @@
+# Native media and component tool contract examples.
+TOOL {id: list_components effect: RO args: [{name: node_uuid type: string}]}
+TOOL {id: get_component effect: RO args: [{name: node_uuid type: string} {name: component_uuid type: string}]}
+TOOL {id: add_component effect: RW args: [{name: node_uuid type: string} {name: component_type type: string}]}
+TOOL {id: remove_component effect: DEL args: [{name: node_uuid type: string} {name: component_uuid type: string}]}
+TOOL {id: set_component_property effect: RW_IDEM args: [{name: node_uuid type: string} {name: component_uuid type: string} {name: prop type: string} {name: value type: any}]}
+TOOL {id: set_component_enabled effect: RW_IDEM args: [{name: node_uuid type: string} {name: component_uuid type: string} {name: enabled type: bool}]}
+TOOL {id: create_material effect: RW args: [{name: path type: string} {name: shader type: string default: "builtin-standard"}]}
+TOOL {id: get_material effect: RO args: [{name: path type: string default: ""} {name: object_path type: string default: ""} {name: slot type: int default: 0}]}
+TOOL {id: set_material_property effect: RW_IDEM args: [{name: path type: string} {name: prop type: string} {name: value type: any}]}
+TOOL {id: assign_material effect: RW_IDEM args: [{name: object_path type: string} {name: material_path type: string} {name: slot type: int default: 0}]}
+TOOL {id: list_material_properties effect: RO args: [{name: path type: string}]}
+TOOL {id: list_animations effect: RO args: [{name: object_path type: string}]}
+TOOL {id: get_animation effect: RO args: [{name: object_path type: string} {name: name type: string}]}
+TOOL {id: play_animation effect: RW args: [{name: object_path type: string} {name: name type: string} {name: speed type: float default: 1.0}]}
+TOOL {id: stop_animation effect: RW_IDEM args: [{name: object_path type: string}]}
+TOOL {id: set_animation_property effect: RW_IDEM args: [{name: object_path type: string} {name: name type: string} {name: prop type: string} {name: value type: any}]}
+TOOL {id: create_animation_clip effect: RW args: [{name: path type: string} {name: name type: string default: ""}]}
+TOOL {id: attach_animation_clip effect: RW_IDEM args: [{name: object_path type: string} {name: path type: string} {name: make_default type: bool default: false}]}
+TOOL {id: get_particle_system effect: RO args: [{name: object_path type: string}]}
+TOOL {id: set_particle_property effect: RW_IDEM args: [{name: object_path type: string} {name: prop type: string} {name: value type: any}]}
+TOOL {id: play_particles effect: RW args: [{name: object_path type: string}]}
+TOOL {id: stop_particles effect: RW_IDEM args: [{name: object_path type: string}]}
+TOOL {id: list_tracks effect: RO args: [{name: object_path type: string}]}
+TOOL {id: add_track effect: RW args: [{name: object_path type: string} {name: track_type type: string} {name: target type: string}]}
+TOOL {id: set_keyframe effect: RW_IDEM args: [{name: object_path type: string} {name: track type: string} {name: time type: float} {name: value type: any}]}
+TOOL {id: get_keyframes effect: RO args: [{name: object_path type: string} {name: track type: string}]}
+TOOL {id: remove_track effect: DEL args: [{name: object_path type: string} {name: track type: string}]}
+TOOL {id: play_timeline effect: RW args: [{name: object_path type: string} {name: from_time type: float default: 0.0}]}
+TOOL {id: stop_timeline effect: RW_IDEM args: [{name: object_path type: string}]}
+TOOL {id: list_signals effect: RO args: [{name: node_path type: string}]}
+TOOL {id: connect_signal effect: RW_IDEM args: [{name: source type: string} {name: signal type: string} {name: target type: string} {name: method type: string}]}
+TOOL {id: disconnect_signal effect: RW_IDEM args: [{name: source type: string} {name: signal type: string} {name: target type: string} {name: method type: string}]}
+TOOL {id: get_connections effect: RO args: [{name: node_path type: string} {name: signal type: string}]}

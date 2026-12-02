@@ -129,10 +129,24 @@ export function sceneCommand(scene: Node | null, command: string, args: Record<s
 }
 
 export const methods = {
-    dispatch(command: string, args: Record<string, unknown>) {
+    async dispatch(command: string, args: Record<string, unknown>) {
         try {
             const { director } = require('cc') as { director: Director };
-            return { result: sceneCommand(director.getScene(), command, args) };
+            const root = director.getScene();
+            if (command.startsWith('editor:')) {
+                const { editorExtraSceneCommand } = require('./editor-extra-scene') as typeof import('./editor-extra-scene');
+                return { result: await editorExtraSceneCommand(root, command, args) };
+            }
+            if (!root && command !== 'identity') throw new CommandError('not_ready', 'No active scene in Creator');
+            if (root && command.startsWith('media:')) {
+                const { mediaSceneCommand } = require('./media-scene') as typeof import('./media-scene');
+                return { result: await mediaSceneCommand(root, command, args) };
+            }
+            if (root && command.startsWith('sceneextra:')) {
+                const { sceneExtraCommand } = require('./scene-extra') as typeof import('./scene-extra');
+                return { result: await sceneExtraCommand(root, command.slice('sceneextra:'.length), args) };
+            }
+            return { result: sceneCommand(root, command, args) };
         } catch (error) {
             if (error instanceof CommandError) return { error: { code: error.code, message: error.message } };
             throw error;

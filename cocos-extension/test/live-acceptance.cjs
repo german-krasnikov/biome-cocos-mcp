@@ -10,9 +10,6 @@ const expectedBuild = require('../dist/build-id.json').build_id;
 
 const MAIN = 'db://assets/Main.scene';
 const OTHER = 'db://assets/Other.scene';
-const options = parseArgs({ options: {
-    project: { type: 'string' }, report: { type: 'string' }, probe: { type: 'boolean' },
-} }).values;
 const report = { outcome: 'FAIL', started: new Date().toISOString(), checks: [] };
 
 async function discover(project) {
@@ -126,7 +123,7 @@ async function exercise(call, fixture) {
     }
 }
 
-async function run() {
+async function run(options) {
     if (!options.project) throw new Error('Usage: npm run acceptance -- --project <fixture copy> [--report <json>] [--probe]');
     const project = await realpath(options.project);
     const found = await discover(project);
@@ -152,13 +149,28 @@ async function run() {
         report.checks.push('loaded scene script matches current build');
         const canonical = await realpath(join(__dirname, '../../test-project'));
         assert.notEqual(project, canonical, 'Run destructive acceptance on a disposable copy prepared by prepare-fixture.cjs');
-        await exercise(client.call, fixture);
+        const seen = new Set(['get_editor_status']);
+        const call = async (name, args) => {
+            const result = await client.call(name, args);
+            seen.add(name);
+            return result;
+        };
+        if (!options.suite) await exercise(call, fixture);
+        else await call('open_scene', {asset_url: MAIN});
+        const {exerciseDomains} = require('../../tests/live-domains.cjs');
+        await exerciseDomains(call, seen, options.suite);
+        report.successful_tools = [...seen].sort();
     } finally {
         client.close();
     }
 }
 
-run()
+module.exports = {discover, connection, exercise};
+if (require.main === module) {
+const options = parseArgs({options: {
+    project: {type: 'string'}, report: {type: 'string'}, probe: {type: 'boolean'}, suite: {type: 'string'},
+}}).values;
+run(options)
     .then(() => { report.outcome = options.probe ? 'PROBE' : 'PASS'; })
     .catch((error) => {
         report.error = error.stack ?? String(error);
@@ -169,3 +181,4 @@ run()
         if (options.report) await writeFile(options.report, output);
         console.log(output.trimEnd());
     });
+}

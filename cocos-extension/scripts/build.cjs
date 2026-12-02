@@ -1,6 +1,6 @@
 const { createHash } = require('node:crypto');
 const { execFileSync } = require('node:child_process');
-const { readdirSync, readFileSync, writeFileSync } = require('node:fs');
+const { mkdirSync, readdirSync, readFileSync, writeFileSync } = require('node:fs');
 const { join, relative } = require('node:path');
 
 const root = join(__dirname, '..');
@@ -18,6 +18,16 @@ for (const file of [join(root, 'package.json'), join(root, 'tsconfig.json'), ...
 }
 const buildId = hash.digest('hex');
 execFileSync(process.execPath, [require.resolve('typescript/bin/tsc')], { cwd: root, stdio: 'inherit' });
+// Creator loads CommonJS extensions. Compile Biome's standalone policy with the same TypeScript compiler.
+const ts = require('typescript');
+const access = readFileSync(join(root, 'src', 'generated', 'access', 'access.mjs'), 'utf8');
+const policy = ts.transpileModule(access, {
+    fileName: 'access.js',
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+});
+const accessDist = join(root, 'dist', 'generated', 'access');
+mkdirSync(accessDist, { recursive: true });
+writeFileSync(join(accessDist, 'access.js'), policy.outputText);
 for (const name of ['main', 'scene']) {
     const file = join(root, 'dist', name + '.js');
     const output = readFileSync(file, 'utf8').replaceAll('__BIOME_EMBEDDED_BUILD_ID__', buildId);

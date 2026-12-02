@@ -7,6 +7,8 @@ async function prepare(destination) {
     const project = resolve(destination);
     await mkdir(project);
     await cp(join(source, 'assets'), join(project, 'assets'), { recursive: true, errorOnExist: true });
+    await cp(join(__dirname, '../../tests/fixtures/scene-verification'), join(project, 'biome-mcp-verification'),
+        { recursive: true, errorOnExist: true });
     for (const file of ['package.json', 'tsconfig.json']) await cp(join(source, file), join(project, file));
     await mkdir(join(project, 'extensions'));
     await symlink(extension, join(project, 'extensions', 'biome-mcp'), 'junction');

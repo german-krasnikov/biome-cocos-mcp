@@ -1,6 +1,6 @@
 # Biome Cocos MCP
 
-Use an MCP client to inspect the active Cocos Creator scene, look up project assets, and make basic scene edits. The Python server speaks MCP over stdio and connects to the Creator extension over local TCP. The tested editor configuration is **Cocos Creator 3.8.8 on macOS (Apple Silicon)**.
+Use an MCP client to inspect and edit Cocos Creator scenes and assets, control editor preview, author media, and verify scene changes. The Python server speaks MCP over stdio and connects to the Creator extension over local TCP. The tested editor configuration is **Cocos Creator 3.8.8 on macOS (Apple Silicon)**.
 
 ## Build and install
 
@@ -55,22 +55,20 @@ The bridge listens on loopback and publishes its current endpoint under `temp/bi
 
 ## Tools
 
-| Tool | Purpose |
-| --- | --- |
-| `get_editor_status` | Check the project connection, loaded builds, and scene readiness. |
-| `get_scene_tree(depth=3)` | Read the active hierarchy. Depth 0 returns just the root. The response caps the tree at 1,000 nodes, including the root. |
-| `find_nodes(pattern)` | Match node names with a glob such as `Player*`. |
-| `get_node_properties(node_uuid)` | Read a node's local transforms and components. |
-| `list_assets(path="db://assets", pattern="")` | Browse project assets under a folder, with an optional glob. |
-| `get_asset_info(asset_url)` | Look up an asset by Asset DB URL or UUID. |
-| `open_scene(asset_url)` | Open a scene by Asset DB URL or UUID. Save pending changes first. |
-| `save_scene()` | Persist the active scene through Creator. |
-| `create_node(name, parent_uuid="")` | Add an empty node under the given parent, or under the scene root when omitted. |
-| `rename_node(node_uuid, name)` | Rename a node in the active scene. |
-| `delete_node(node_uuid)` | Remove a node from the active scene. |
+The [generated tool catalog](docs/tools.md) lists all 129 MCP tools. The DSL catalogs contain 14 base tools, 42 editor tools, 40 additional scene and asset tools, and 33 media tools.
 
-For a first read, call `get_editor_status`, then `get_scene_tree` with `{"depth":1}`. Use UUIDs from that scene when inspecting or editing nodes.
+For a first read, call `get_editor_status`, then `get_scene_tree` with `{"depth":1}`. Use UUIDs from that scene when inspecting or editing nodes. Tools marked `scene_ready` require an active scene. Depth 0 returns just the root, and the tree response caps results at 1,000 nodes, including the root.
+
+The editor applies project security levels, presets, and per-tool overrides at call time. Use `is_mcp_tool_enabled` to check availability. The MCP schema stays stable when these settings change or when the bridge reconnects.
+
+The Cocos implementation has the following limits.
+
+- Timeline editing covers editable native `AnimationClip` assets with numeric and `Vec3` tracks. Signal tools work with serialized Cocos UI event bindings.
+- `run_tests` runs named scene assertions in the editor and retains a bounded history for the current editor process.
+- File tools are confined to ordinary paths under `db://assets`. Text writes are limited to `.json`, `.txt`, `.csv`, and `.tsv`. Copy, move, and delete operate on individual registered asset files.
+- `execute_batch` supports read-only batches and atomic property batches containing `rename_node` and `set_node_active` edits.
+- `validate_references` reports incomplete coverage on a dirty scene, where it can inspect live properties. Save the scene to include serialized asset references in the check.
 
 Run writes serially and pause manual scene changes while each write is in flight. Creator's scene checks and edit commands are separate operations, so changing scenes or editing through the GUI during a write can race with the tool. After `unknown_outcome` or a lost response during a write, reconnect and inspect the active scene or saved asset before deciding whether to retry. If Creator reports `editor_busy`, wait for the in-flight operation to settle. If the editor stays stalled, check its state and use **Restart bridge** once you have reconciled any pending edits.
 
-See [verification](docs/verification.md) for the disposable fixture, reproduction commands, and verified scope.
+See the verification guide for core contract coverage, the disposable fixture, and commands for native Creator and MCP stdio acceptance. [Verification guide](docs/verification.md)

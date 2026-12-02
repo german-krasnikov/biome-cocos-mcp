@@ -1,0 +1,321 @@
+SURFACE tools
+
+TOOL list_components SCENE RO "List components on a node."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+END
+
+TOOL get_component SCENE RO "Inspect the Creator Inspector properties of a component."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG component_uuid str "Component UUID on this node"
+END
+
+TOOL add_component SCENE RW "Add a registered component through the Creator scene editor."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG component_type str "Registered component type or class ID"
+END
+
+TOOL remove_component SCENE DEL "Remove a component through the Creator scene editor."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG component_uuid str "Component UUID on this node"
+END
+
+TOOL set_component_property SCENE RW_IDEM "Edit a serializable Inspector property of a component."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG component_uuid str "Component UUID on this node"
+  ARG prop str "Property name"
+  ARG value Any "JSON property value"
+END
+
+TOOL set_component_enabled SCENE RW_IDEM "Enable or disable a component."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "Node UUID in the active scene"
+  ARG component_uuid str "Component UUID on this node"
+  ARG enabled bool "Whether the component is enabled"
+END
+
+TOOL create_material MATERIALS RW "Create a native Material asset with a built-in or project effect."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE material_system
+  FUNC create_material
+  ARG path str "Destination db://assets URL ending in .mtl"
+  ARG shader str DEFAULT 'builtin-standard' "Built-in effect name or project Effect Asset URL or UUID"
+END
+
+TOOL get_material MATERIALS RO "Read a Material asset or the Material assigned to a renderer slot."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE material_system
+  FUNC get_material
+  ARG path str DEFAULT '' "Project Material URL or UUID, or empty for a renderer slot"
+  ARG object_path str DEFAULT '' "Renderer node UUID or scene-relative path"
+  ARG slot int DEFAULT 0 "Zero-based renderer slot"
+END
+
+TOOL set_material_property MATERIALS RW_IDEM "Save an effect property override to a native Material asset."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE material_system
+  FUNC set_material_property
+  ARG path str "Project Material Asset DB URL or UUID"
+  ARG prop str "Property name"
+  ARG value Any "JSON property value"
+END
+
+TOOL assign_material MATERIALS RW_IDEM "Assign an asset to an existing renderer slot."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE material_system
+  FUNC assign_material
+  ARG object_path str "Node UUID or unique scene-relative node path"
+  ARG material_path str "Project Material URL or UUID"
+  ARG slot int DEFAULT 0 "Zero-based renderer slot"
+END
+
+TOOL list_material_properties MATERIALS RO "List editable properties exposed by the Material effect."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE material_system
+  FUNC list_material_properties
+  ARG path str "Project Material Asset DB URL or UUID"
+END
+
+TOOL list_animations ANIMATION RO "List native clips assigned to a node Animation component."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE animation_system
+  FUNC list_animations
+  ARG object_path str "Node UUID or unique scene-relative node path"
+END
+
+TOOL get_animation ANIMATION RO "Read clip settings and the native playback state."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE animation_system
+  FUNC get_animation
+  ARG object_path str "Node UUID or unique scene-relative node path"
+  ARG name str "Attached clip name"
+END
+
+TOOL play_animation ANIMATION RW "Play an attached clip in the Creator scene engine."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE animation_system
+  FUNC play_animation
+  ARG object_path str "Node UUID or unique scene-relative node path"
+  ARG name str "Attached clip name"
+  ARG speed float DEFAULT 1.0 "Playback speed multiplier"
+END
+
+TOOL stop_animation ANIMATION RW_IDEM "Stop playback on a node Animation component."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE animation_system
+  FUNC stop_animation
+  ARG object_path str "Node UUID or unique scene-relative node path"
+END
+
+TOOL set_animation_property ANIMATION RW_IDEM "Save a clip speed, sample rate or wrap mode."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE animation_system
+  FUNC set_animation_property
+  ARG object_path str "Node UUID or unique scene-relative node path"
+  ARG name str "Attached clip name"
+  ARG prop str "Property name"
+  ARG value Any "JSON property value"
+END
+
+TOOL create_animation_clip ANIMATION RW "Create an editable native AnimationClip asset."
+  FORWARD
+  LEVEL ALWAYS
+  ARG path str "Destination db://assets URL ending in .anim"
+  ARG name str DEFAULT '' "Clip name, or empty to use the file stem"
+END
+
+TOOL attach_animation_clip ANIMATION RW_IDEM "Assign an imported clip to an existing Animation component."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG object_path str "Node UUID or unique scene-relative node path"
+  ARG path str "Project AnimationClip URL or UUID"
+  ARG make_default bool DEFAULT False "Set the clip as the default"
+END
+
+TOOL get_particle_system VFX RO "Inspect a native 2D or 3D particle component."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE vfx_system
+  FUNC get_particle_system
+  ARG object_path str "Node UUID or unique scene-relative node path"
+END
+
+TOOL set_particle_property VFX RW_IDEM "Edit a serializable particle component property."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE vfx_system
+  FUNC set_particle_property
+  ARG object_path str "Node UUID or unique scene-relative node path"
+  ARG prop str "Property name"
+  ARG value Any "JSON property value"
+END
+
+TOOL play_particles VFX RW "Start native particle simulation in the Creator scene."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE vfx_system
+  FUNC play_particles
+  ARG object_path str "Node UUID or unique scene-relative node path"
+END
+
+TOOL stop_particles VFX RW_IDEM "Stop native particle emission or simulation."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE vfx_system
+  FUNC stop_particles
+  ARG object_path str "Node UUID or unique scene-relative node path"
+END
+
+TOOL list_tracks TIMELINE RO "List tracks in the default editable AnimationClip."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE timeline_system
+  FUNC list_tracks
+  ARG object_path str "Node UUID or unique scene-relative node path"
+END
+
+TOOL add_track TIMELINE RW "Add a native real or three-channel vector track to the default AnimationClip."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE timeline_system
+  FUNC add_track
+  ARG object_path str "Node UUID or unique scene-relative node path"
+  ARG track_type str "real or vector3"
+  ARG target str "Property on root, or child/path#component#property with an empty component for a node property"
+END
+
+TOOL set_keyframe TIMELINE RW_IDEM "Insert or replace a keyframe on a native clip track."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE timeline_system
+  FUNC set_keyframe
+  ARG object_path str "Node UUID or unique scene-relative node path"
+  ARG track str "Track ID from list_tracks"
+  ARG time float "Time in seconds"
+  ARG value Any "JSON property value"
+END
+
+TOOL get_keyframes TIMELINE RO "Read keyframe times and values from a native clip track."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE timeline_system
+  FUNC get_keyframes
+  ARG object_path str "Node UUID or unique scene-relative node path"
+  ARG track str "Track ID from list_tracks"
+END
+
+TOOL remove_track TIMELINE DEL "Remove a track from the default AnimationClip."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE timeline_system
+  FUNC remove_track
+  ARG object_path str "Node UUID or unique scene-relative node path"
+  ARG track str "Track ID from list_tracks"
+END
+
+TOOL play_timeline TIMELINE RW "Play the default clip from a specified time."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE timeline_system
+  FUNC play_timeline
+  ARG object_path str "Node UUID or unique scene-relative node path"
+  ARG from_time float DEFAULT 0.0 "Start time in seconds"
+END
+
+TOOL stop_timeline TIMELINE RW_IDEM "Stop playback of the default clip."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE timeline_system
+  FUNC stop_timeline
+  ARG object_path str "Node UUID or unique scene-relative node path"
+END
+
+TOOL list_signals SIGNALS RO "List serialized UI events exposed by components on the node."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE signal_system
+  FUNC list_signals
+  ARG node_path str "Node UUID or unique scene-relative path"
+END
+
+TOOL connect_signal SIGNALS RW_IDEM "Add a persistent UI EventHandler pointing to an existing component callback."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE signal_system
+  FUNC connect_signal
+  ARG source str "Source node UUID or unique scene-relative path"
+  ARG signal str "Event name from list_signals"
+  ARG target str "Target node UUID or unique scene-relative path"
+  ARG method str "Target component name and declared method separated by a period"
+END
+
+TOOL disconnect_signal SIGNALS RW_IDEM "Remove the matching persistent UI EventHandler."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE signal_system
+  FUNC disconnect_signal
+  ARG source str "Source node UUID or unique scene-relative path"
+  ARG signal str "Event name from list_signals"
+  ARG target str "Target node UUID or unique scene-relative path"
+  ARG method str "Target component name and declared method separated by a period"
+END
+
+TOOL get_connections SIGNALS RO "Read persisted UI EventHandlers for a specific event."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE signal_system
+  FUNC get_connections
+  ARG node_path str "Node UUID or unique scene-relative path"
+  ARG signal str "Event name from list_signals"
+END

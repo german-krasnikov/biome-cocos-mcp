@@ -1,10 +1,12 @@
+from cocos_mcp.tools._generated_catalog import TOOL_SPECS
+
 from .stdio import call, expect_error, tool_session
 
 
 async def test_installed_server_supports_stdio_before_editor_connects(tmp_path):
     async with tool_session({"COCOS_MCP_PROJECT_PATH": str(tmp_path), "COCOS_MCP_PORT": ""}) as session:
         tools = {tool.name: tool for tool in (await session.list_tools()).tools}
-        assert len(tools) == 11
+        assert set(tools) == set(TOOL_SPECS)
         assert tools["delete_node"].annotations.destructive_hint is True
         status = await call(session, "get_editor_status")
         assert status["state"] == "Down"

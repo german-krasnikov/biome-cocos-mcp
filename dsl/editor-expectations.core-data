@@ -1,0 +1,43 @@
+# Editor and project public tool contracts.
+TOOL {id: undo effect: RW args: []}
+TOOL {id: redo effect: RW args: []}
+TOOL {id: get_selection effect: RO args: []}
+TOOL {id: select_node effect: RW_IDEM args: [{name: path type: string}]}
+TOOL {id: clear_selection effect: RW_IDEM args: []}
+TOOL {id: focus_node effect: RW_IDEM args: [{name: node_uuid type: string}]}
+TOOL {id: describe_class effect: RO args: [{name: class_name type: string}]}
+TOOL {id: list_editor_classes effect: RO args: [{name: base_class type: string default: "cc.Component"} {name: pattern type: string default: ""}]}
+TOOL {id: list_project_settings effect: RO args: []}
+TOOL {id: get_project_setting effect: RO args: [{name: key type: string}]}
+TOOL {id: set_project_setting effect: RW_IDEM args: [{name: key type: string} {name: value type: any}]}
+TOOL {id: read_file effect: RO args: [{name: path type: string}]}
+TOOL {id: write_file effect: RW_IDEM args: [{name: path type: string} {name: content type: string}]}
+TOOL {id: list_dir effect: RO args: [{name: path type: string default: "db://assets"}]}
+TOOL {id: search_files effect: RO args: [{name: pattern type: string} {name: in_path type: string default: "db://assets"}]}
+TOOL {id: create_asset_folder effect: RW_IDEM args: [{name: path type: string}]}
+TOOL {id: copy_asset effect: RW args: [{name: source type: string} {name: destination type: string}]}
+TOOL {id: move_asset effect: RW args: [{name: source type: string} {name: destination type: string}]}
+TOOL {id: delete_asset effect: DEL args: [{name: path type: string}]}
+TOOL {id: refresh_assets effect: RW_IDEM args: [{name: path type: string default: "db://assets"}]}
+TOOL {id: get_console_logs effect: RO args: [{name: count type: int default: 50} {name: level type: string default: "all"}]}
+TOOL {id: mark_console effect: RO args: []}
+TOOL {id: get_console_logs_since effect: RO args: [{name: mark_id type: string}]}
+TOOL {id: enter_play_mode effect: RW_IDEM args: []}
+TOOL {id: exit_play_mode effect: RW_IDEM args: []}
+TOOL {id: is_playing effect: RO args: []}
+TOOL {id: get_play_state effect: RO args: []}
+TOOL {id: pause_play_mode effect: RW_IDEM args: [{name: paused type: bool default: true}]}
+TOOL {id: get_compile_errors effect: RO args: []}
+TOOL {id: is_compiling effect: RO args: []}
+TOOL {id: sync_cocos effect: RW args: [{name: timeout type: float default: 15.0}]}
+TOOL {id: screenshot effect: RO args: []}
+TOOL {id: screenshot_game effect: RO args: []}
+TOOL {id: get_mcp_port effect: RO args: []}
+TOOL {id: set_mcp_port effect: RW_IDEM args: [{name: port type: int}]}
+TOOL {id: get_mcp_security_level effect: RO args: []}
+TOOL {id: set_mcp_security_level effect: RW_IDEM args: [{name: level type: string}]}
+TOOL {id: is_mcp_tool_enabled effect: RO args: [{name: tool_name type: string}]}
+TOOL {id: set_mcp_tool_enabled effect: RW_IDEM args: [{name: tool_name type: string} {name: enabled type: bool}]}
+TOOL {id: get_mcp_tool_names effect: RO args: []}
+TOOL {id: get_mcp_catalog_categories effect: RO args: []}
+TOOL {id: apply_mcp_tool_preset effect: RW_IDEM args: [{name: preset type: string}]}

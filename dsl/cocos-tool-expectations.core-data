@@ -13,3 +13,6 @@ TOOL {id: save_scene effect: RW args: []}
 TOOL {id: create_node effect: RW args: [{name: name type: string} {name: parent_uuid type: string default: ""}]}
 TOOL {id: rename_node effect: RW_IDEM args: [{name: node_uuid type: string} {name: name type: string}]}
 TOOL {id: delete_node effect: DEL args: [{name: node_uuid type: string}]}
+TOOL {id: execute_batch effect: RW args: [{name: commands type: list}]}
+TOOL {id: get_capabilities effect: RO args: []}
+TOOL {id: describe_tool effect: RO args: [{name: tool_name type: string}]}

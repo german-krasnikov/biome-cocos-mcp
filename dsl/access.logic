@@ -1,0 +1,9 @@
+DECISION allowTool DEFAULT true
+  recovery AT 10 WHEN access.recovery -> true
+  strictWrites AT 20 WHEN access.security == read_only AND access.effect != RO -> false
+  protectedDeletion AT 30 WHEN access.security == protect_delete AND access.effect == DEL AND NOT access.legacyDelete AND access.override == inherit -> false
+  overrideAllow AT 40 WHEN access.override == allow -> true
+  overrideDeny AT 50 WHEN access.override == deny -> false
+  minimalWrites AT 60 WHEN access.preset == read_only AND access.effect != RO -> false
+  presetVisuals AT 70 WHEN access.preset != all AND access.visual -> false
+END

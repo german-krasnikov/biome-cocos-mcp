@@ -5,11 +5,19 @@ import { editorCommands, Args, Handler, SceneIdentity } from './editor-commands'
 import { Bridge, CommandError, isRecord } from './session';
 import { EditorWork, WorkContext } from './editor-work';
 
+import { mediaCommands } from './media-commands';
+import { sceneExtraEditorCommands } from './scene-extra-editor';
+import { editorExtraCommands } from './editor-extra';
+import { bindActivePort, configuredPort, assertToolEnabled } from './editor-extra-settings';
+import { startEditorExtra, stopEditorExtra } from './editor-extra-runtime';
+import { BATCH_PROPERTIES } from './generated/batch-properties';
+import { executeBatch } from './batch';
+
 const BUILD_ID = '__BIOME_EMBEDDED_BUILD_ID__';
 const EXTENSION = 'biome-mcp';
 const PROTOCOL_VERSION = 1;
 
-type ArgumentSpec = { type: 'string' | 'int'; required: boolean; default?: string | number };
+type ArgumentSpec = { type: string; required: boolean; default?: unknown };
 const editorWork = new EditorWork();
 let bridge: Bridge | undefined;
 let projectPath = '';
@@ -92,9 +100,31 @@ async function getStatus() {
     };
 }
 
-function getHandlers(work?: WorkContext): Record<ToolName, Handler> {
+export function getHandlers(work?: WorkContext): Record<ToolName, Handler> {
     return {
         ...editorCommands(Editor.Message.request, scene, work),
+        ...mediaCommands(Editor.Message.request, scene, work),
+        ...sceneExtraEditorCommands(Editor.Message.request, scene, work),
+        ...editorExtraCommands(Editor.Message.request, scene, work),
+        execute_batch: ({commands}) => executeBatch(commands, {
+            validate: (name, args) => validateArgs(name, args),
+            enabled: assertToolEnabled,
+            run: (name, args) => dispatch(name, args, work),
+            request: Editor.Message.request, scene, work,
+            requireReady: async () => {
+                if (!(await probe()).status.scene_ready) throw new CommandError('not_ready', 'Batch requires a matching, ready scene');
+            },
+            expectedBuild: BUILD_ID,
+        }),
+        get_capabilities: async () => ({
+            tools: Object.keys(TOOL_SPECS), batch_writes: BATCH_PROPERTIES.map(({value}) => value.tool),
+            contracts: Object.fromEntries(Object.entries(TOOL_SPECS).filter(([, spec]) => spec.contract)
+                .map(([name, spec]) => [spec.contract, name])),
+        }),
+        describe_tool: async ({tool_name}) => {
+            if (typeof tool_name !== 'string' || !knownTool(tool_name)) throw new CommandError('not_found', 'Unknown Cocos tool');
+            return {name: tool_name, ...TOOL_SPECS[tool_name]};
+        },
         get_editor_status: getStatus,
         get_scene_tree: (args) => scene('get_scene_tree', args),
         find_nodes: (args) => scene('find_nodes', args),
@@ -117,7 +147,12 @@ export function validateArgs(command: ToolName, given: Args): Args {
     for (const [name, spec] of Object.entries(specs)) {
         const value = Object.prototype.hasOwnProperty.call(given, name) ? given[name] : spec.default;
         if (value === undefined && !spec.required) continue;
-        if (spec.type === 'int' ? !Number.isSafeInteger(value) : typeof value !== 'string') {
+        const matches: Record<string, boolean> = {
+            int: Number.isSafeInteger(value), string: typeof value === 'string',
+            float: typeof value === 'number' && Number.isFinite(value), bool: typeof value === 'boolean',
+            list: Array.isArray(value), dict: isRecord(value), any: value !== undefined,
+        };
+        if (!matches[spec.type]) {
             throw new CommandError('invalid_argument', `Expected ${spec.type} argument: ${name}`);
         }
         result[name] = value;
@@ -129,15 +164,20 @@ async function dispatch(command: string, given: Args, work?: WorkContext): Promi
     if (command === 'hello') return (await probe()).status;
     if (!knownTool(command)) throw new CommandError('unknown_command', `Unknown Creator command: ${command}`);
     const args = validateArgs(command, given);
-    if (command !== 'get_editor_status' && command !== 'open_scene') {
-        const { status, error } = await probe();
-        if (!status.scene_ready && !['list_assets', 'get_asset_info'].includes(command)) {
-            throw new CommandError('not_ready', error ?? 'Creator scene is not ready');
+    if (command !== 'get_editor_status') {
+        await assertToolEnabled(command);
+        const status = (await probe()).status;
+        if (TOOL_SPECS[command].needs_scene && !status.scene_ready) {
+            throw new CommandError('not_ready', 'Creator has no ready scene with the matching build');
+        }
+        if (status.scene_build_id && status.scene_build_id !== BUILD_ID) {
+            throw new CommandError('not_ready', 'Reload the extension to match the editor and scene builds');
         }
     }
     try {
         work?.assertActive();
-        return await getHandlers(work)[command](args);
+        const value = await getHandlers(work)[command](args);
+        return isRecord(value) ? value : {value: value ?? null};
     } catch (error) {
         if (error instanceof CommandError) throw error;
         throw new CommandError('editor_error', error instanceof Error ? error.message : String(error));
@@ -148,7 +188,9 @@ export async function load(): Promise<void> {
     if (bridge) return;
     try {
         projectPath = realpathSync(Editor.Project.path);
-        const port = Number(process.env.COCOS_MCP_EDITOR_PORT ?? '0');
+        bindActivePort(() => bridge?.port ?? null);
+        startEditorExtra();
+        const port = Number(process.env.COCOS_MCP_EDITOR_PORT ?? await configuredPort());
         if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid COCOS_MCP_EDITOR_PORT');
         bridge = new Bridge(projectPath, port, dispatch, { work: editorWork });
         startupError = null;
@@ -161,6 +203,7 @@ export async function load(): Promise<void> {
 export async function unload(): Promise<void> {
     const previous = bridge;
     bridge = undefined;
+    stopEditorExtra();
     await previous?.stop();
 }
 
@@ -173,7 +216,10 @@ export const methods = {
         } else {
             const previous = bridge;
             await previous.stop();
-            if (bridge === previous) await previous.start();
+            if (bridge === previous) {
+                bridge = undefined;
+                await load();
+            }
         }
         return getStatus();
     },

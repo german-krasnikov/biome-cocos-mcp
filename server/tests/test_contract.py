@@ -1,16 +1,13 @@
 import pytest
 from cocos_mcp.bridge import CocosBridge
 from cocos_mcp.server import create_server
+from cocos_mcp.tools._generated_catalog import TOOL_SPECS
 
 
 async def test_offline_server_lists_tools_and_explains_waiting(tmp_path):
     server = create_server(CocosBridge(project_path=tmp_path))
     tools = {tool.name: tool for tool in await server.list_tools()}
-    assert set(tools) == {
-        "get_editor_status", "get_scene_tree", "find_nodes", "get_node_properties",
-        "list_assets", "get_asset_info", "open_scene", "save_scene", "create_node",
-        "rename_node", "delete_node",
-    }
+    assert set(tools) == set(TOOL_SPECS)
     assert tools["get_scene_tree"].input_schema["properties"]["depth"]["default"] == 3
     assert tools["get_scene_tree"].input_schema["additionalProperties"] is False
     result = await server.call_tool("get_editor_status", {})

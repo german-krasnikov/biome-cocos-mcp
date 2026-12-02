@@ -1,0 +1,313 @@
+SURFACE tools
+
+TOOL undo EDITOR RW "Undo one edit in the active Creator scene."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE editor_ops
+  FUNC undo
+END
+
+TOOL redo EDITOR RW "Redo one edit in the active Creator scene."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+END
+
+TOOL get_selection EDITOR RO "Return UUIDs currently selected in the Creator hierarchy."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE editor_ops
+  FUNC get_selection
+END
+
+TOOL select_node EDITOR RW_IDEM "Select a scene node by UUID or exact hierarchy path."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE editor_ops
+  FUNC select_node
+  ARG path str "Node UUID or scene-relative path such as Parent/Child"
+END
+
+TOOL clear_selection EDITOR RW_IDEM "Clear node selection in Creator."
+  FORWARD
+  LEVEL ALWAYS
+END
+
+TOOL focus_node EDITOR RW_IDEM "Frame a scene node in the Creator viewport."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG node_uuid str "UUID of a node in the active scene"
+END
+
+TOOL describe_class EDITOR RO "Inspect the registered class name, ancestry and serialized properties."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE editor_ops
+  FUNC describe_class
+  ARG class_name str "Exact registered Cocos class name"
+END
+
+TOOL list_editor_classes EDITOR RO "List registered Cocos classes by base class."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  ARG base_class str DEFAULT 'cc.Component' "Registered Cocos base class"
+  ARG pattern str DEFAULT '' "Optional substring in the class name"
+END
+
+TOOL list_project_settings EDITOR RO "List supported Creator project settings and their types."
+  FORWARD
+  LEVEL ALWAYS
+END
+
+TOOL get_project_setting EDITOR RO "Read a Creator project setting."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE project_settings
+  FUNC get_setting
+  ARG key str "Name returned by list_project_settings"
+END
+
+TOOL set_project_setting EDITOR RW_IDEM "Change a Creator project setting."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE project_settings
+  FUNC set_setting
+  ARG key str "Name returned by list_project_settings"
+  ARG value Any "Value of the listed setting type"
+END
+
+TOOL read_file ASSETS RO "Read a bounded UTF-8 text file under project assets."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE filesystem
+  FUNC read_file
+  ARG path str "Project asset path, relative to assets or a db://assets URL"
+END
+
+TOOL write_file ASSETS RW_IDEM "Create or update a UTF-8 data file with Creator Asset Database."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE filesystem
+  FUNC write_file
+  ARG path str "Project asset path, relative to assets or a db://assets URL"
+  ARG content str "UTF-8 data in a .json, .txt, .csv or .tsv file"
+END
+
+TOOL list_dir ASSETS RO "List direct children of an assets directory."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE filesystem
+  FUNC list_dir
+  ARG path str DEFAULT 'db://assets' "Project assets directory"
+END
+
+TOOL search_files ASSETS RO "Find project asset files by a filename glob."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE filesystem
+  FUNC search_files
+  ARG pattern str "Filename glob supporting * and ?"
+  ARG in_path str DEFAULT 'db://assets' "Project asset directory"
+END
+
+TOOL create_asset_folder ASSETS RW_IDEM "Create a directory in Creator Asset Database."
+  FORWARD
+  LEVEL ALWAYS
+  ARG path str "Project asset path, relative to assets or a db://assets URL"
+END
+
+TOOL copy_asset ASSETS RW "Copy a project asset via Creator Asset Database."
+  FORWARD
+  LEVEL ALWAYS
+  ARG source str "Existing asset within db://assets"
+  ARG destination str "Unoccupied destination within db://assets with the same extension"
+END
+
+TOOL move_asset ASSETS RW "Move a project asset via Creator Asset Database."
+  FORWARD
+  LEVEL ALWAYS
+  ARG source str "Existing asset within db://assets"
+  ARG destination str "Unoccupied destination within db://assets with the same extension"
+END
+
+TOOL delete_asset ASSETS DEL "Delete an individual asset through Creator Asset Database."
+  FORWARD
+  LEVEL ALWAYS
+  ARG path str "Project asset path, relative to assets or a db://assets URL"
+END
+
+TOOL refresh_assets ASSETS RW_IDEM "Refresh Creator Asset Database at a project directory or file."
+  FORWARD
+  LEVEL ALWAYS
+  ARG path str DEFAULT 'db://assets' "Project assets directory"
+END
+
+TOOL get_console_logs EDITOR RO "Read recent entries from the Creator console."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE console_log
+  FUNC get_logs
+  ARG count int DEFAULT 50 "Maximum number of entries to return"
+  ARG level str DEFAULT 'all' "all, log, info, warn, or error"
+END
+
+TOOL mark_console EDITOR RO "Mark the latest Creator console entry for later comparison."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE console_log
+  FUNC mark
+END
+
+TOOL get_console_logs_since EDITOR RO "Read Creator console entries newer than a mark."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE console_log
+  FUNC get_since
+  ARG mark_id str "ID returned by mark_console"
+END
+
+TOOL enter_play_mode EDITOR RW_IDEM "Start the Creator Game View preview."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE play_mode
+  FUNC enter
+END
+
+TOOL exit_play_mode EDITOR RW_IDEM "Stop the Creator Game View preview."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE play_mode
+  FUNC exit
+END
+
+TOOL is_playing EDITOR RO "Check whether Creator Game View preview is running or paused."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE play_mode
+  FUNC is_playing
+END
+
+TOOL get_play_state EDITOR RO "Read the actual stopped, playing, or paused Game View state."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE play_mode
+  FUNC get_state
+END
+
+TOOL pause_play_mode EDITOR RW_IDEM "Pause or resume the active Creator Game View preview."
+  FORWARD
+  LEVEL ALWAYS
+  ARG paused bool DEFAULT True "Whether the preview should be paused"
+END
+
+TOOL get_compile_errors EDITOR RO "Read errors reported by the latest Creator script compilation."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE compile_system
+  FUNC get_errors
+END
+
+TOOL is_compiling EDITOR RO "Determine whether Creator is compiling project scripts."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE compile_system
+  FUNC is_compiling
+END
+
+TOOL sync_cocos EDITOR RW "Refresh project assets and wait for Creator script compilation to settle."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE compile_system
+  FUNC sync
+  ARG timeout float DEFAULT 15.0 "Maximum wait in seconds"
+END
+
+TOOL screenshot EDITOR RO "Capture PNG image data of the Creator scene viewport."
+  FORWARD
+  TAG scene_ready
+  LEVEL ALWAYS
+  IFACE viewport_capture
+  FUNC screenshot
+END
+
+TOOL screenshot_game EDITOR RO "Capture PNG image data of the Creator Game View viewport."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE viewport_capture
+  FUNC screenshot_game
+END
+
+TOOL get_mcp_port EDITOR RO "Read the configured and active project MCP bridge ports."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE editor_settings
+  FUNC get_port
+END
+
+TOOL set_mcp_port EDITOR RW_IDEM "Persist the port for the next Creator bridge restart."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE editor_settings
+  FUNC set_port
+  ARG port int "TCP port or 0 for automatic allocation"
+END
+
+TOOL get_mcp_security_level EDITOR RO "Read the project MCP tool access level."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE editor_settings
+  FUNC get_security_level
+END
+
+TOOL set_mcp_security_level EDITOR RW_IDEM "Set the project MCP tool access level."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE editor_settings
+  FUNC set_security_level
+  ARG level str "Strict, Standard or AllowAll"
+END
+
+TOOL is_mcp_tool_enabled EDITOR RO "Read effective access for a Creator MCP tool."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE editor_settings
+  FUNC is_tool_enabled
+  ARG tool_name str "Name of a Creator MCP tool"
+END
+
+TOOL set_mcp_tool_enabled EDITOR RW_IDEM "Set a project MCP tool enable override."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE editor_settings
+  FUNC set_tool_enabled
+  ARG tool_name str "Name of a Creator MCP tool"
+  ARG enabled bool "Whether the tool should be enabled"
+END
+
+TOOL get_mcp_tool_names EDITOR RO "List Creator MCP tool names."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE editor_settings
+  FUNC get_tool_names
+END
+
+TOOL get_mcp_catalog_categories EDITOR RO "List Creator MCP tools grouped by category."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE editor_settings
+  FUNC get_catalog_categories
+END
+
+TOOL apply_mcp_tool_preset EDITOR RW_IDEM "Apply a project MCP tool preset and reset individual tool overrides."
+  FORWARD
+  LEVEL ALWAYS
+  IFACE editor_settings
+  FUNC apply_preset
+  ARG preset str "Minimal, Full or NoVisuals"
+END

@@ -6,8 +6,10 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
+from cocos_mcp.tools._generated_catalog import TOOL_SPECS
 
 from ..stdio import call, expect_error, tool_session
+from .driver import exercise_catalog
 
 pytestmark = pytest.mark.live
 MAIN_SCENE = "db://assets/Main.scene"
@@ -32,11 +34,7 @@ async def assert_editor_identity(session, project, main_build, scene_build):
 
 async def assert_fixture_reads(session, main, other):
     tools = {tool.name: tool for tool in (await session.list_tools()).tools}
-    assert set(tools) == {
-        "get_editor_status", "get_scene_tree", "find_nodes", "get_node_properties",
-        "list_assets", "get_asset_info", "open_scene", "save_scene", "create_node",
-        "rename_node", "delete_node",
-    }
+    assert set(tools) == set(TOOL_SPECS)
     assert tools["get_scene_tree"].input_schema["properties"]["depth"]["default"] == 3
     assert tools["list_assets"].input_schema["properties"]["path"]["default"] == "db://assets"
     assets = await call(session, "list_assets")
@@ -114,3 +112,4 @@ async def test_editor_workflow_over_installed_stdio():
         await assert_editor_identity(session, project, os.environ[required[1]], os.environ[required[2]])
         parent = await assert_fixture_reads(session, main, other)
         await assert_fixture_writes(session, main, other, parent)
+        await exercise_catalog(session)
