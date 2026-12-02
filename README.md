@@ -2,6 +2,10 @@
 
 Use an MCP client to inspect and edit Cocos Creator scenes and assets, control editor preview, author media, and verify scene changes. The Python server speaks MCP over stdio and connects to the Creator extension over local TCP. The tested editor configuration is **Cocos Creator 3.8.8 on macOS (Apple Silicon)**.
 
+[Play the browser demos](https://german-krasnikov.github.io/biome-cocos-mcp/html/) · [Standalone HTML files](html/)
+
+For the shared engine core, use revision `f29fdb1` from [biome-game-engine-core-mcp](https://github.com/german-krasnikov/biome-game-engine-core-mcp/tree/f29fdb1f11b754695e6c1a9683ed8e71379258af). CI checks out both shared dependencies at the tested revisions.
+
 ## Build and install
 
 Use Python 3.11 or newer, `uv`, and Node.js with npm. Put the `biome-mcp` and `biome-game-engine-core-mcp` checkouts alongside this repository. Run these commands from this repository's root.
