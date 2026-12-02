@@ -1,12 +1,55 @@
+# Local plans, agents and MCP client settings
+Plans/
+.agents/
+.claude/
+.codex/
+.mcp.json
+CLAUDE.md
+PLAN.md
+.nda-terms
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Editor and OS files
 .DS_Store
+.AppleDouble
+.LSOverride
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Dependencies, builds, and test output
 __pycache__/
 *.py[cod]
 .venv/
+venv/
+*.egg-info/
+dist/
+build/
 .pytest_cache/
 .ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.nox/
+reports/
+*.log
 node_modules/
+*.tsbuildinfo
+
+# Cocos Creator per-project state
 test-project/library/
 test-project/local/
 test-project/temp/
-test-project/build/
 test-project/profiles/
+test-project/settings/v2/packages/information.json
