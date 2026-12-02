@@ -1,0 +1,59 @@
+{
+  "name": "biome-mcp",
+  "version": "0.1.0",
+  "description": "Biome MCP bridge for Cocos Creator",
+  "package_version": 2,
+  "editor": ">=3.8.8 <3.9.0",
+  "main": "./dist/main.js",
+  "panels": {
+    "default": {
+      "title": "Biome MCP",
+      "type": "dockable",
+      "main": "./dist/panels/default/index.js",
+      "icon": "./static/biome.svg",
+      "size": {
+        "width": 360,
+        "height": 260
+      }
+    }
+  },
+  "contributions": {
+    "scene": {
+      "script": "./dist/scene.js"
+    },
+    "menu": [
+      {
+        "path": "i18n:menu.extension/Biome MCP",
+        "label": "Status",
+        "message": "open-status"
+      }
+    ],
+    "messages": {
+      "open-status": {
+        "methods": [
+          "openStatus"
+        ]
+      },
+      "get-status": {
+        "methods": [
+          "getStatus"
+        ]
+      },
+      "restart-bridge": {
+        "methods": [
+          "restartBridge"
+        ]
+      }
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.cjs",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "acceptance": "node test/live-acceptance.cjs"
+  },
+  "devDependencies": {
+    "@cocos/creator-types": "3.8.8",
+    "@types/node": "18.19.130",
+    "typescript": "5.9.3"
+  }
+}
