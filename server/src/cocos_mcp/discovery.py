@@ -1,0 +1,65 @@
+"""Resolve a running extension from its project-local discovery records."""
+
+import json
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from biome_editor.errors import EditorUnavailableError
+from biome_editor.port_resolver import is_valid_port
+
+
+@dataclass(frozen=True)
+class Endpoint:
+    port: int
+    generation: str | None = None
+    pid: int | None = None
+
+
+def _pid_is_live(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _read_record(path: Path, project: Path) -> tuple[int, Endpoint] | None:
+    try:
+        stat = path.stat()
+        record = json.loads(path.read_text(encoding="utf-8"))
+        port, pid, generation = (record[key] for key in ("port", "pid", "generation"))
+        if (
+            record["project_path"] == str(project)
+            and type(port) is int and is_valid_port(port)
+            and type(pid) is int and 0 < pid < 2**31
+            and isinstance(generation, str) and generation
+            and path.name == f"port-{generation}.json"
+            and _pid_is_live(pid)
+        ):
+            return stat.st_mtime_ns, Endpoint(port, generation, pid)
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    return None
+
+
+def discover(project: Path, override: str | int | None) -> list[Endpoint]:
+    directory = project / "temp" / "biome-mcp"
+    records = [
+        record for path in directory.glob("port-*.json")
+        if (record := _read_record(path, project)) is not None
+    ]
+    endpoints = [entry for _, entry in sorted(records, key=lambda item: item[0], reverse=True)]
+    if override is not None:
+        try:
+            port = int(override)
+        except (ValueError, TypeError):
+            port = 0
+        if not is_valid_port(port):
+            raise EditorUnavailableError("COCOS_MCP_PORT must be an integer from 1024 through 65535")
+        return [entry for entry in endpoints if entry.port == port] or [Endpoint(port)]
+    if not endpoints:
+        raise EditorUnavailableError(f"No live Cocos Creator discovery record in {directory}")
+    return endpoints

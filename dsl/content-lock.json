@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "sources": {
+    "dsl/biome.project": "sha256:2fb6b863284ea10136223d70c79901d3b47bfc21c1e1c9e351b10901c594e06c",
+    "dsl/cocos-tools.biome": "sha256:01c90da842ba7312a3fb42cde416a0f77f2f378736a52a3550c43160269f0287",
+    "dsl/generate.py": "sha256:504030104451ac815d9de5e80932a461375c7b8b00c8da8e71fd5711cedea469",
+    "dsl/project.lock": "sha256:b13ee53598750e958d332eb1e8fc65b2d6774cbc005aea4df021f4e1229e205d"
+  },
+  "targets": {
+    "cocos-extension/src/generated/tool-specs.ts": "sha256:b2699e5c55e68d51c2725dffb8dfdd315dc10655040f1b997fbe9e69fda274b7",
+    "server/src/cocos_mcp/tools/_generated_catalog.py": "sha256:b301dd8e757e6bef78ec10f49dad5a984522b5f78b64b41d100e796f9fea44c3",
+    "server/src/cocos_mcp/tools/_generated_server.py": "sha256:8b0dfb67c0d95d3fb142a5180d452d3cf49277e341edc9e17c5484ae47d31b1d"
+  }
+}

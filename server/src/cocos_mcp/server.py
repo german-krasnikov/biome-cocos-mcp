@@ -1,0 +1,40 @@
+"""Expose the generated Cocos tool catalog over MCP stdio."""
+
+from contextlib import asynccontextmanager
+
+from biome_mcp.mcp.compose import CompactMCP, strip_titles
+
+from .bridge import CocosBridge
+from .tools._generated_server import register_all
+
+
+def _close_argument_schema(_name: str, schema: dict) -> None:
+    schema.setdefault("additionalProperties", False)
+
+
+def create_server(bridge: CocosBridge | None = None) -> CompactMCP:
+    bridge = bridge if bridge is not None else CocosBridge()
+
+    @asynccontextmanager
+    async def lifespan(_server):
+        try:
+            yield
+        finally:
+            await bridge.disconnect()
+
+    server = CompactMCP(
+        "biome-cocos-mcp",
+        schema_hooks=[strip_titles, _close_argument_schema],
+        reject_unknown_args=True,
+        lifespan=lifespan,
+    )
+    register_all(server, bridge)
+    return server
+
+
+def main() -> None:
+    create_server().run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()

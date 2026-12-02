@@ -1,0 +1,68 @@
+SURFACE tools
+
+TOOL get_editor_status EDITOR RO "Check the connection and active Creator build."
+  FORWARD
+  LEVEL ALWAYS
+END
+
+TOOL get_scene_tree SCENE RO "Inspect the active scene hierarchy."
+  FORWARD
+  LEVEL ALWAYS
+  ARG depth int DEFAULT 3 "Maximum depth from the root (0 returns only the root)"
+END
+
+TOOL find_nodes SCENE RO "Find nodes by a glob matching their names."
+  FORWARD
+  LEVEL ALWAYS
+  ARG pattern str "Name glob"
+END
+
+TOOL get_node_properties SCENE RO "Inspect local transforms and components of a node."
+  FORWARD
+  LEVEL ALWAYS
+  ARG node_uuid str "UUID of a node in the active scene"
+END
+
+TOOL list_assets ASSETS RO "Browse assets below a project Asset DB folder."
+  FORWARD
+  LEVEL ALWAYS
+  ARG path str DEFAULT 'db://assets' "Asset DB folder URL"
+  ARG pattern str DEFAULT '' "Optional glob filter"
+END
+
+TOOL get_asset_info ASSETS RO "Inspect a specific asset by URL or UUID."
+  FORWARD
+  LEVEL ALWAYS
+  ARG asset_url str "Asset DB URL or UUID"
+END
+
+TOOL open_scene SCENE RW "Open an existing scene after saving pending edits."
+  FORWARD
+  LEVEL ALWAYS
+  ARG asset_url str "Scene Asset DB URL or UUID"
+END
+
+TOOL save_scene SCENE RW "Persist the active scene through Creator."
+  FORWARD
+  LEVEL ALWAYS
+END
+
+TOOL create_node SCENE RW "Add an empty node to the active scene."
+  FORWARD
+  LEVEL ALWAYS
+  ARG name str "New node name"
+  ARG parent_uuid str DEFAULT '' "Parent UUID, or empty for the scene root"
+END
+
+TOOL rename_node SCENE RW_IDEM "Change a node name in the active scene."
+  FORWARD
+  LEVEL ALWAYS
+  ARG node_uuid str "UUID of a node in the active scene"
+  ARG name str "New node name"
+END
+
+TOOL delete_node SCENE DEL "Remove a node from the active scene."
+  FORWARD
+  LEVEL ALWAYS
+  ARG node_uuid str "UUID of a node in the active scene"
+END
