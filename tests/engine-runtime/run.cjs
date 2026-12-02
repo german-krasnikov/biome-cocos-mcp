@@ -14,9 +14,10 @@ const engine = process.env.COCOS_ENGINE_ROOT || join(defaultResources, 'resource
 const chrome = process.env.CHROME_BINARY || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 async function main() {
-    const dist = join(root, 'cocos-extension/dist');
+    const dist = process.env.COCOS_EXTENSION_DIST || join(root, 'cocos-extension/dist');
     const sceneArtifact = readFileSync(join(dist, 'scene.js'), 'utf8');
     const build = JSON.parse(readFileSync(join(dist, 'build-id.json'), 'utf8'));
+    const commandError = readFileSync(join(dist, 'command-error.js'), 'utf8');
     const installed = JSON.parse(readFileSync(join(engine, 'package.json'), 'utf8')).version;
     if (installed !== expectedVersion) throw new Error(`Expected Cocos engine ${expectedVersion}, found ${installed}`);
 
@@ -40,7 +41,7 @@ async function main() {
             buildId: build.build_id,
             sceneArtifactHash: createHash('sha256').update(sceneArtifact).digest('hex'),
             sceneArtifact,
-            commandError: readFileSync(join(dist, 'command-error.js'), 'utf8'),
+            commandError,
             scenes: ['Main', 'Other'].map((name) =>
                 JSON.parse(readFileSync(join(root, 'test-project/assets', name + '.scene'), 'utf8'))),
         };
@@ -137,10 +138,33 @@ function acceptance(cc, data) {
         };
         assertError(() => sceneCommand(other, 'get_node_properties', { node_uuid: nestedId }), 'not_found');
         assertError(() => sceneCommand(null, 'get_scene_tree', { depth: 0 }), 'not_ready');
+
+        const depth = 3;
+        const maxReturnedNodes = 1_000;
+        const measureTree = (response) => {
+            const count = (node) => 1 + node.children.reduce((sum, child) => sum + count(child), 0);
+            return {
+                count: count(response.root),
+                truncated: response.truncated,
+                utf8_bytes: new TextEncoder().encode(JSON.stringify(response)).length,
+            };
+        };
+        const large = new cc.Scene('RuntimeCapacity');
+        for (let index = 0; index < maxReturnedNodes; index++) {
+            large.addChild(new cc.Node(`Узел-${index}`));
+        }
+        const fixtureSize = measureTree(tree(depth));
+        const largeSize = measureTree(sceneCommand(large, 'get_scene_tree', { depth }));
+        assertEqual([fixtureSize.count, fixtureSize.truncated], [4, false], 'fixture tree measurement');
+        assertEqual([largeSize.count, largeSize.truncated], [maxReturnedNodes, true], 'tree result cap');
         result.textContent = JSON.stringify({
             status: 'PASS', coverage: 'engine-runtime-scene-reads', engine_version: cc.VERSION,
             scene_build_id: data.buildId, scene_artifact_sha256: data.sceneArtifactHash,
             fixtures: [main.name, other.name],
+            tree_size: {
+                depth, cap: maxReturnedNodes, fixture: fixtureSize,
+                synthetic: { generated_nodes: maxReturnedNodes, ...largeSize },
+            },
         });
     } catch (error) {
         result.textContent = JSON.stringify({ status: 'FAIL', message: error.message, stack: error.stack });
