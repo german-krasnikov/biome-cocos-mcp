@@ -159,3 +159,31 @@ test('restart fences work that has not sent its mutation IPC', { timeout: 2500 }
     resume();
     assert.equal((await fresh.request('write')).result.writes, 1);
 });
+
+test('deadline before mutation IPC gives editor_timeout and prevents a late write', { timeout: 2500 }, async (t) => {
+    const project = await mkdtemp(join(tmpdir(), 'biome-before-write-'));
+    t.after(() => rm(project, { recursive: true, force: true }));
+    let resume;
+    let settled;
+    const pending = new Promise((resolve) => { resume = resolve; });
+    const after = new Promise((resolve) => { settled = resolve; });
+    let writes = 0;
+    const bridge = new Bridge(project, 0, async (cmd, _args, work) => {
+        if (cmd === 'hello') return {};
+        try {
+            await pending;
+            work.beforeWrite();
+            return { writes: ++writes };
+        } finally {
+            settled();
+        }
+    }, { timeoutMs: 100 });
+    t.after(async () => { resume(); await bridge.stop(); });
+    await bridge.start();
+    const first = await client(bridge);
+    await first.request('hello');
+    assert.equal((await first.request('write')).error.code, 'editor_timeout');
+    resume();
+    await after;
+    assert.equal(writes, 0);
+});
