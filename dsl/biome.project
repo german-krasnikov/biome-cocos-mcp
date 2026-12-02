@@ -3,3 +3,5 @@ CONSTRUCTS EXT ../../biome-game-engine-core-mcp/dsl/constructs AT f29fdb1f11b754
 
 GENERATE access logic generate --source {dir}/access.logic --contract {dir}/access.contract --out {dir}/../cocos-extension/src/generated/access --standalone --compact
 GENERATE catalog script --exec python3 {dir}/generate.py --native
+GENERATE py-params render {dir}/cocos-tools.biome pyparams {dir}/../server/src/cocos_mcp/tools/catalog_params.py
+GENERATE editor-params render {dir}/editor-tools.biome pyparams {dir}/../server/src/cocos_mcp/tools/editor_catalog_params.py
