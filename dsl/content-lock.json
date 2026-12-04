@@ -4,7 +4,7 @@
     "dsl/access.contract": "sha256:8c82ceb9698919d148cf41495c7ee0a2461b7a64fd1878083fbe471a17872585",
     "dsl/access.logic": "sha256:9c20f87f51374d1118528cfad7937053fbf6285473118822972ba9bafdbf6eb1",
     "dsl/batch-properties.core-data": "sha256:fdc520b9522feb42f580122571beb62554a3648b4437fe42d496f0cc708dfd1d",
-    "dsl/biome.project": "sha256:24404267b8cb92c275bb6baf388e218287590b905399a588eb559bd3f7645ff2",
+    "dsl/biome.project": "sha256:94d47980984621e2af8733144422e3f9d1d8990597ad2aa749eacf2476a5e510",
     "dsl/cocos-tool-expectations.core-data": "sha256:a7b33e4ae3f0e9dfedf1cca22ec23a750344a84b657b8bc6a48b11aff887ea6b",
     "dsl/cocos-tools.biome": "sha256:faf36ed7964c78a89d82ba74c64a83d73f50fa8ba39706be584682bdfda7eb69",
     "dsl/editor-expectations.core-data": "sha256:f5975b608492f45a6528dc62753428160a1efb73429894ce083d8f5e43a6a97f",
