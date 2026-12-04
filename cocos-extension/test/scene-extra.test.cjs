@@ -52,3 +52,25 @@ test('scene contracts distinguish failures from invalid assertions', () => {
         code: 'invalid_argument',
     });
 });
+
+test('wide child pages recover duplicate IDs and reject membership or order changes', () => {
+    const children = Array.from({ length: 205 }, (_, i) => node(`child-${i}`, 'A/B'));
+    const scene = node('scene', 'Main', children);
+    const page = (cursor = '') => sceneExtraCommand(scene, 'get_node_children', { node_uuid: scene.uuid, cursor });
+    const first = page();
+    assert.equal(first.nodes.length, 200);
+    const last = page(first.next_cursor);
+    assert.deepEqual([...first.nodes, ...last.nodes].map(child => child.uuid), children.map(child => child.uuid));
+    assert.equal(last.truncated, false);
+    assert.equal(last.next_cursor, undefined);
+    const changes = [
+        () => children.reverse(),
+        () => children.pop(),
+        () => children.push(node('child-new', 'A/B')),
+    ];
+    for (const change of changes) {
+        const { next_cursor } = page();
+        change();
+        assert.throws(() => page(next_cursor), { code: 'stale_cursor' });
+    }
+});

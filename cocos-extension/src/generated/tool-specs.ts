@@ -1338,6 +1338,16 @@ export const TOOL_SPECS = {
       "node_uuid": {
         "type": "string",
         "required": true
+      },
+      "page_size": {
+        "type": "int",
+        "required": false,
+        "default": 200
+      },
+      "cursor": {
+        "type": "string",
+        "required": false,
+        "default": ""
       }
     },
     "contract": null

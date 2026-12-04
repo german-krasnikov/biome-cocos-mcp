@@ -8,8 +8,8 @@ async def test_offline_server_lists_tools_and_explains_waiting(tmp_path):
     server = create_server(CocosBridge(project_path=tmp_path))
     tools = {tool.name: tool for tool in await server.list_tools()}
     assert set(tools) == set(TOOL_SPECS)
-    assert tools["get_scene_tree"].input_schema["properties"]["depth"]["default"] == 3
-    assert tools["get_scene_tree"].input_schema["additionalProperties"] is False
+    assert tools["get_scene_tree"].parameters["properties"]["depth"]["default"] == 3
+    assert tools["get_scene_tree"].parameters["additionalProperties"] is False
     result = await server.call_tool("get_editor_status", {})
     status = result.structured_content
     assert status["state"] == "Down"

@@ -7,6 +7,7 @@ import { CommandError } from './command-error';
 const BUILD_ID = '__BIOME_EMBEDDED_BUILD_ID__';
 const MAX_RESULTS = 1_000;
 const MAX_DEPTH = 64;
+const MAX_RESUME_ROOTS = 32;
 type Vector = { x: number; y: number; z: number };
 type TreeNode = { uuid: string; name: string; active: boolean; children: TreeNode[] };
 
@@ -43,8 +44,8 @@ function tree(scene: Node, args: Record<string, unknown>) {
         start = match;
     }
     let count = 0;
-    let truncated = false;
-    let depthLimited = false;
+    const depthRoots: string[] = [];
+    const nodeRoots: string[] = [];
     const lines: string[] = [];
     function visit(node: Node, level: number): TreeNode | undefined {
         count++;
@@ -57,19 +58,26 @@ function tree(scene: Node, args: Record<string, unknown>) {
         }
         for (const child of node.children) {
             if (!visible(child)) continue;
-            if (level === depth) { depthLimited = true; break; }
-            if (count === limit) { truncated = true; break; }
+            if (level === depth) { depthRoots.push(node.uuid); break; }
+            if (count === limit) { nodeRoots.push(node.uuid); break; }
             const result = visit(child, level + 1);
             if (result) children.push(result);
         }
         if (format === 'json') return { uuid: node.uuid, name: node.name, active: node.active, children };
     }
     const root = visit(start, 0);
-    if (format === 'json') return { scene_uuid: scene.uuid, name: scene.name, root, truncated };
-    const suffix = [truncated ? 'node limit' : '', depthLimited ? 'depth limit' : ''].filter(Boolean).join(', ');
+    const reasons = [...(depthRoots.length ? ['depth'] : []), ...(nodeRoots.length ? ['max_nodes'] : [])];
+    const truncated = reasons.length > 0;
+    const resumeRoots = [...nodeRoots, ...depthRoots];
+    const completeness = truncated ? { tree_limits: {
+        reasons, root_id: start.uuid, depth, max_nodes: limit,
+        resume_roots: resumeRoots.slice(0, MAX_RESUME_ROOTS),
+        ...(resumeRoots.length > MAX_RESUME_ROOTS ? { resume_roots_truncated: true } : {}),
+    } } : {};
+    if (format === 'json') return { scene_uuid: scene.uuid, name: scene.name, root, truncated, ...completeness };
     if (format === 'summary') lines.push(`${count} nodes in view`);
-    if (suffix) lines.push(`… ${suffix}`);
-    return { format, text: lines.join('\n'), count, truncated: truncated || depthLimited };
+    if (truncated) lines.push(`… ${reasons.map(reason => reason === 'depth' ? 'depth limit' : 'node limit').join(', ')}`);
+    return { format, text: lines.join('\n'), count, truncated, ...completeness };
 }
 
 function matchesGlob(name: string, pattern: string[]): boolean {

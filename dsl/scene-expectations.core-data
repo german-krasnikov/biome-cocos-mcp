@@ -1,7 +1,7 @@
 # Scene and asset operations. Missing defaults declare required parameters.
 TOOL {id: get_node_path effect: RO args: [{name: node_uuid type: string}]}
 TOOL {id: get_node_ancestors effect: RO args: [{name: node_uuid type: string}]}
-TOOL {id: get_node_children effect: RO args: [{name: node_uuid type: string}]}
+TOOL {id: get_node_children effect: RO args: [{name: node_uuid type: string} {name: page_size type: int default: 200} {name: cursor type: string default: ""}]}
 TOOL {id: get_node_descendants effect: RO args: [{name: node_uuid type: string} {name: depth type: int default: 8}]}
 TOOL {id: resolve_node_path effect: RO args: [{name: path type: string}]}
 TOOL {id: find_nodes_with_component effect: RO args: [{name: component_type type: string}]}

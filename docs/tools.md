@@ -87,7 +87,7 @@ Generated from the Biome TOOL definitions. The CLI lists the same tools with `co
 | `get_light_3d(node_uuid: string)` | SCENE | RO | Inspect a node's Cocos light component, including native intensity and applicable range or spot angle. | — |
 | `get_mesh_bounds_3d(node_uuid: string)` | SCENE | RO | Return mesh asset bounds in local space and the transformed scene-space axis-aligned bounds. | — |
 | `get_node_ancestors(node_uuid: string)` | SCENE | RO | List a node’s ancestors from its parent to the scene root. | — |
-| `get_node_children(node_uuid: string)` | SCENE | RO | List direct children of an active-scene node in hierarchy order. | — |
+| `get_node_children(node_uuid: string, page_size: int = 200, cursor: string = "")` | SCENE | RO | List direct children of an active-scene node in hierarchy order. | — |
 | `get_node_descendants(node_uuid: string, depth: int = 8)` | SCENE | RO | List descendants in hierarchy order up to a depth limit. | — |
 | `get_node_path(node_uuid: string)` | SCENE | RO | Return the scene-relative path of a node, percent-escaping names and marking duplicate siblings. | — |
 | `get_node_properties(node_uuid: string)` | SCENE | RO | Inspect local transforms and components of a node. | property_system.get_properties |

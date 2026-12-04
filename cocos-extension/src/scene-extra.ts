@@ -1,6 +1,6 @@
 /// <reference types="@cocos/creator-types/engine" />
 
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type { CCObject, Component, Node } from 'cc';
 import { CommandError } from './command-error';
 import type { Args } from './editor-commands';
@@ -8,6 +8,7 @@ import type { Args } from './editor-commands';
 const MAX_NODES = 10_000;
 const SNAPSHOT_MAX = 1_000;
 const RESULT_MAX = 200;
+const CHILD_PAGE_SOURCE = randomUUID();
 
 export function invalid(message: string): never {
     throw new CommandError('invalid_argument', message);
@@ -155,6 +156,38 @@ function bounded<T>(items: T[], max = RESULT_MAX) {
 function nodeListing(root: Node, nodes: Node[]) {
     const { items, truncated } = bounded(nodes);
     return { nodes: items.map((node) => ({ ...identity(node), path: nodePath(root, node) })), truncated };
+}
+
+function childPage(root: Node, node: Node, args: Args) {
+    const pageSize = args.page_size ?? RESULT_MAX;
+    if (typeof pageSize !== 'number' || !Number.isInteger(pageSize) || pageSize < 1 || pageSize > RESULT_MAX) {
+        invalid(`page_size must be 1–${RESULT_MAX}`);
+    }
+    const children = visibleChildren(node);
+    const cursor = args.cursor ?? '';
+    let offset = 0;
+    let revision: string | undefined;
+    if (cursor || children.length > pageSize) {
+        // This revision covers membership and hierarchy order. Names and other properties are live.
+        revision = createHash('sha256')
+            .update(JSON.stringify([CHILD_PAGE_SOURCE, root.uuid, node.uuid, ...children.map(child => child.uuid)]))
+            .digest('hex');
+    }
+    if (cursor) {
+        const match = typeof cursor === 'string' && /^(\d{1,10})\.([a-f0-9]{64})$/.exec(cursor);
+        if (!match) invalid('Invalid children cursor');
+        offset = Number(match[1]);
+        if (match[2] !== revision || offset <= 0 || offset >= children.length) {
+            throw new CommandError('stale_cursor', 'Child order or membership changed; restart without a cursor');
+        }
+    }
+    const page = nodeListing(root, children.slice(offset, offset + pageSize));
+    const end = offset + page.nodes.length;
+    return {
+        nodes: page.nodes,
+        truncated: end < children.length,
+        ...(end < children.length ? { next_cursor: `${end}.${revision}` } : {}),
+    };
 }
 
 function describe(root: Node, node: Node) {
@@ -429,7 +462,7 @@ export function sceneExtraCommand(root: Node, command: string, args: Args) {
     switch (command) {
         case 'get_node_path': return { ...identity(node), path: nodePath(root, node) };
         case 'get_node_ancestors': return nodeListing(root, ancestors(root, node));
-        case 'get_node_children': return nodeListing(root, [...visibleChildren(node)]);
+        case 'get_node_children': return childPage(root, node, args);
         case 'get_node_descendants': {
             const depth = finite(args.depth, 'depth');
             if (!Number.isInteger(depth) || depth < 1 || depth > 64) invalid('depth must be between 1 and 64');

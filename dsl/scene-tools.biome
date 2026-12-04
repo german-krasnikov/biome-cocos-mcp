@@ -19,6 +19,8 @@ TOOL get_node_children SCENE RO "List direct children of an active-scene node in
   TAG scene_ready
   LEVEL ALWAYS
   ARG node_uuid str "Node UUID in the active scene"
+  ARG page_size int DEFAULT 200 "Maximum children per page, from 1 to 200"
+  ARG cursor str DEFAULT "" "Next cursor from the previous page. Restart without it if child order changes."
 END
 
 TOOL get_node_descendants SCENE RO "List descendants in hierarchy order up to a depth limit."

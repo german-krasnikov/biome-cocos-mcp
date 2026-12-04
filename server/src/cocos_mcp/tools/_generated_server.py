@@ -1,7 +1,8 @@
 # Generated from the Biome TOOL catalogs. Do not edit.
 from typing import Annotated
 
-from mcp.types import CallToolResult, ToolAnnotations
+from fastmcp.tools import ToolResult
+from mcp_types import ToolAnnotations
 from pydantic import Field, JsonValue, StrictBool, StrictFloat, StrictInt, StrictStr
 
 from .runtime import call_editor
@@ -17,7 +18,7 @@ def register_cocos(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_editor_status() -> CallToolResult:
+    async def get_editor_status() -> ToolResult:
         return await call_editor(bridge, 'get_editor_status', {})
 
     @mcp.tool(
@@ -29,7 +30,7 @@ def register_cocos(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_scene_tree(*, depth: Annotated[StrictInt, Field(description='Maximum depth from the root (0 returns only the root)')] = 3, format: Annotated[StrictStr, Field(description='json, text, or summary')] = 'json', root_id: Annotated[StrictStr, Field(description='Subtree root UUID; empty selects the scene')] = '', max_nodes: Annotated[StrictInt, Field(description='Maximum number of rows (1-1000)')] = 1000, include_ids: Annotated[StrictBool, Field(description='Include UUIDs in compact text')] = False) -> CallToolResult:
+    async def get_scene_tree(*, depth: Annotated[StrictInt, Field(description='Maximum depth from the root (0 returns only the root)')] = 3, format: Annotated[StrictStr, Field(description='json, text, or summary')] = 'json', root_id: Annotated[StrictStr, Field(description='Subtree root UUID; empty selects the scene')] = '', max_nodes: Annotated[StrictInt, Field(description='Maximum number of rows (1-1000)')] = 1000, include_ids: Annotated[StrictBool, Field(description='Include UUIDs in compact text')] = False) -> ToolResult:
         return await call_editor(bridge, 'get_scene_tree', {'depth': depth, 'format': format, 'root_id': root_id, 'max_nodes': max_nodes, 'include_ids': include_ids})
 
     @mcp.tool(
@@ -41,7 +42,7 @@ def register_cocos(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def find_nodes(*, pattern: Annotated[StrictStr, Field(description='Name glob')]) -> CallToolResult:
+    async def find_nodes(*, pattern: Annotated[StrictStr, Field(description='Name glob')]) -> ToolResult:
         return await call_editor(bridge, 'find_nodes', {'pattern': pattern})
 
     @mcp.tool(
@@ -53,7 +54,7 @@ def register_cocos(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_node_properties(*, node_uuid: Annotated[StrictStr, Field(description='UUID of a node in the active scene')]) -> CallToolResult:
+    async def get_node_properties(*, node_uuid: Annotated[StrictStr, Field(description='UUID of a node in the active scene')]) -> ToolResult:
         return await call_editor(bridge, 'get_node_properties', {'node_uuid': node_uuid})
 
     @mcp.tool(
@@ -65,7 +66,7 @@ def register_cocos(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def list_assets(*, path: Annotated[StrictStr, Field(description='Asset DB folder URL')] = 'db://assets', pattern: Annotated[StrictStr, Field(description='Optional glob filter')] = '') -> CallToolResult:
+    async def list_assets(*, path: Annotated[StrictStr, Field(description='Asset DB folder URL')] = 'db://assets', pattern: Annotated[StrictStr, Field(description='Optional glob filter')] = '') -> ToolResult:
         return await call_editor(bridge, 'list_assets', {'path': path, 'pattern': pattern})
 
     @mcp.tool(
@@ -77,7 +78,7 @@ def register_cocos(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_asset_info(*, asset_url: Annotated[StrictStr, Field(description='Asset DB URL or UUID')]) -> CallToolResult:
+    async def get_asset_info(*, asset_url: Annotated[StrictStr, Field(description='Asset DB URL or UUID')]) -> ToolResult:
         return await call_editor(bridge, 'get_asset_info', {'asset_url': asset_url})
 
     @mcp.tool(
@@ -89,7 +90,7 @@ def register_cocos(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def open_scene(*, asset_url: Annotated[StrictStr, Field(description='Scene Asset DB URL or UUID')]) -> CallToolResult:
+    async def open_scene(*, asset_url: Annotated[StrictStr, Field(description='Scene Asset DB URL or UUID')]) -> ToolResult:
         return await call_editor(bridge, 'open_scene', {'asset_url': asset_url})
 
     @mcp.tool(
@@ -101,7 +102,7 @@ def register_cocos(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def save_scene() -> CallToolResult:
+    async def save_scene() -> ToolResult:
         return await call_editor(bridge, 'save_scene', {})
 
     @mcp.tool(
@@ -113,7 +114,7 @@ def register_cocos(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def create_node(*, name: Annotated[StrictStr, Field(description='New node name')], parent_uuid: Annotated[StrictStr, Field(description='Parent UUID, or empty for the scene root')] = '') -> CallToolResult:
+    async def create_node(*, name: Annotated[StrictStr, Field(description='New node name')], parent_uuid: Annotated[StrictStr, Field(description='Parent UUID, or empty for the scene root')] = '') -> ToolResult:
         return await call_editor(bridge, 'create_node', {'name': name, 'parent_uuid': parent_uuid})
 
     @mcp.tool(
@@ -125,7 +126,7 @@ def register_cocos(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def rename_node(*, node_uuid: Annotated[StrictStr, Field(description='UUID of a node in the active scene')], name: Annotated[StrictStr, Field(description='New node name')]) -> CallToolResult:
+    async def rename_node(*, node_uuid: Annotated[StrictStr, Field(description='UUID of a node in the active scene')], name: Annotated[StrictStr, Field(description='New node name')]) -> ToolResult:
         return await call_editor(bridge, 'rename_node', {'node_uuid': node_uuid, 'name': name})
 
     @mcp.tool(
@@ -137,7 +138,7 @@ def register_cocos(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def delete_node(*, node_uuid: Annotated[StrictStr, Field(description='UUID of a node in the active scene')]) -> CallToolResult:
+    async def delete_node(*, node_uuid: Annotated[StrictStr, Field(description='UUID of a node in the active scene')]) -> ToolResult:
         return await call_editor(bridge, 'delete_node', {'node_uuid': node_uuid})
 
     @mcp.tool(
@@ -149,7 +150,7 @@ def register_cocos(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def execute_batch(*, commands: Annotated[list[JsonValue], Field(description='Up to 64 objects with cmd and args; inspect get_capabilities for supported batch writes')]) -> CallToolResult:
+    async def execute_batch(*, commands: Annotated[list[JsonValue], Field(description='Up to 64 objects with cmd and args; inspect get_capabilities for supported batch writes')]) -> ToolResult:
         return await call_editor(bridge, 'execute_batch', {'commands': commands})
 
     @mcp.tool(
@@ -161,7 +162,7 @@ def register_cocos(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_capabilities() -> CallToolResult:
+    async def get_capabilities() -> ToolResult:
         return await call_editor(bridge, 'get_capabilities', {})
 
     @mcp.tool(
@@ -173,7 +174,7 @@ def register_cocos(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def describe_tool(*, tool_name: Annotated[StrictStr, Field(description='Public tool name')]) -> CallToolResult:
+    async def describe_tool(*, tool_name: Annotated[StrictStr, Field(description='Public tool name')]) -> ToolResult:
         return await call_editor(bridge, 'describe_tool', {'tool_name': tool_name})
 
 
@@ -187,7 +188,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def undo() -> CallToolResult:
+    async def undo() -> ToolResult:
         return await call_editor(bridge, 'undo', {})
 
     @mcp.tool(
@@ -199,7 +200,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def redo() -> CallToolResult:
+    async def redo() -> ToolResult:
         return await call_editor(bridge, 'redo', {})
 
     @mcp.tool(
@@ -211,7 +212,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_selection() -> CallToolResult:
+    async def get_selection() -> ToolResult:
         return await call_editor(bridge, 'get_selection', {})
 
     @mcp.tool(
@@ -223,7 +224,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def select_node(*, path: Annotated[StrictStr, Field(description='Node UUID or scene-relative path such as Parent/Child')]) -> CallToolResult:
+    async def select_node(*, path: Annotated[StrictStr, Field(description='Node UUID or scene-relative path such as Parent/Child')]) -> ToolResult:
         return await call_editor(bridge, 'select_node', {'path': path})
 
     @mcp.tool(
@@ -235,7 +236,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def clear_selection() -> CallToolResult:
+    async def clear_selection() -> ToolResult:
         return await call_editor(bridge, 'clear_selection', {})
 
     @mcp.tool(
@@ -247,7 +248,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def focus_node(*, node_uuid: Annotated[StrictStr, Field(description='UUID of a node in the active scene')]) -> CallToolResult:
+    async def focus_node(*, node_uuid: Annotated[StrictStr, Field(description='UUID of a node in the active scene')]) -> ToolResult:
         return await call_editor(bridge, 'focus_node', {'node_uuid': node_uuid})
 
     @mcp.tool(
@@ -259,7 +260,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def describe_class(*, class_name: Annotated[StrictStr, Field(description='Exact registered Cocos class name')]) -> CallToolResult:
+    async def describe_class(*, class_name: Annotated[StrictStr, Field(description='Exact registered Cocos class name')]) -> ToolResult:
         return await call_editor(bridge, 'describe_class', {'class_name': class_name})
 
     @mcp.tool(
@@ -271,7 +272,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def list_editor_classes(*, base_class: Annotated[StrictStr, Field(description='Registered Cocos base class')] = 'cc.Component', pattern: Annotated[StrictStr, Field(description='Optional substring in the class name')] = '') -> CallToolResult:
+    async def list_editor_classes(*, base_class: Annotated[StrictStr, Field(description='Registered Cocos base class')] = 'cc.Component', pattern: Annotated[StrictStr, Field(description='Optional substring in the class name')] = '') -> ToolResult:
         return await call_editor(bridge, 'list_editor_classes', {'base_class': base_class, 'pattern': pattern})
 
     @mcp.tool(
@@ -283,7 +284,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def list_project_settings() -> CallToolResult:
+    async def list_project_settings() -> ToolResult:
         return await call_editor(bridge, 'list_project_settings', {})
 
     @mcp.tool(
@@ -295,7 +296,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_project_setting(*, key: Annotated[StrictStr, Field(description='Name returned by list_project_settings')]) -> CallToolResult:
+    async def get_project_setting(*, key: Annotated[StrictStr, Field(description='Name returned by list_project_settings')]) -> ToolResult:
         return await call_editor(bridge, 'get_project_setting', {'key': key})
 
     @mcp.tool(
@@ -307,7 +308,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def set_project_setting(*, key: Annotated[StrictStr, Field(description='Name returned by list_project_settings')], value: Annotated[JsonValue, Field(description='Value of the listed setting type')]) -> CallToolResult:
+    async def set_project_setting(*, key: Annotated[StrictStr, Field(description='Name returned by list_project_settings')], value: Annotated[JsonValue, Field(description='Value of the listed setting type')]) -> ToolResult:
         return await call_editor(bridge, 'set_project_setting', {'key': key, 'value': value})
 
     @mcp.tool(
@@ -319,7 +320,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def read_file(*, path: Annotated[StrictStr, Field(description='Project asset path, relative to assets or a db://assets URL')]) -> CallToolResult:
+    async def read_file(*, path: Annotated[StrictStr, Field(description='Project asset path, relative to assets or a db://assets URL')]) -> ToolResult:
         return await call_editor(bridge, 'read_file', {'path': path})
 
     @mcp.tool(
@@ -331,7 +332,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def write_file(*, path: Annotated[StrictStr, Field(description='Project asset path, relative to assets or a db://assets URL')], content: Annotated[StrictStr, Field(description='UTF-8 data in a .json, .txt, .csv or .tsv file')]) -> CallToolResult:
+    async def write_file(*, path: Annotated[StrictStr, Field(description='Project asset path, relative to assets or a db://assets URL')], content: Annotated[StrictStr, Field(description='UTF-8 data in a .json, .txt, .csv or .tsv file')]) -> ToolResult:
         return await call_editor(bridge, 'write_file', {'path': path, 'content': content})
 
     @mcp.tool(
@@ -343,7 +344,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def list_dir(*, path: Annotated[StrictStr, Field(description='Project assets directory')] = 'db://assets') -> CallToolResult:
+    async def list_dir(*, path: Annotated[StrictStr, Field(description='Project assets directory')] = 'db://assets') -> ToolResult:
         return await call_editor(bridge, 'list_dir', {'path': path})
 
     @mcp.tool(
@@ -355,7 +356,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def search_files(*, pattern: Annotated[StrictStr, Field(description='Filename glob supporting * and ?')], in_path: Annotated[StrictStr, Field(description='Project asset directory')] = 'db://assets') -> CallToolResult:
+    async def search_files(*, pattern: Annotated[StrictStr, Field(description='Filename glob supporting * and ?')], in_path: Annotated[StrictStr, Field(description='Project asset directory')] = 'db://assets') -> ToolResult:
         return await call_editor(bridge, 'search_files', {'pattern': pattern, 'in_path': in_path})
 
     @mcp.tool(
@@ -367,7 +368,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def create_asset_folder(*, path: Annotated[StrictStr, Field(description='Project asset path, relative to assets or a db://assets URL')]) -> CallToolResult:
+    async def create_asset_folder(*, path: Annotated[StrictStr, Field(description='Project asset path, relative to assets or a db://assets URL')]) -> ToolResult:
         return await call_editor(bridge, 'create_asset_folder', {'path': path})
 
     @mcp.tool(
@@ -379,7 +380,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def copy_asset(*, source: Annotated[StrictStr, Field(description='Existing asset within db://assets')], destination: Annotated[StrictStr, Field(description='Unoccupied destination within db://assets with the same extension')]) -> CallToolResult:
+    async def copy_asset(*, source: Annotated[StrictStr, Field(description='Existing asset within db://assets')], destination: Annotated[StrictStr, Field(description='Unoccupied destination within db://assets with the same extension')]) -> ToolResult:
         return await call_editor(bridge, 'copy_asset', {'source': source, 'destination': destination})
 
     @mcp.tool(
@@ -391,7 +392,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def move_asset(*, source: Annotated[StrictStr, Field(description='Existing asset within db://assets')], destination: Annotated[StrictStr, Field(description='Unoccupied destination within db://assets with the same extension')]) -> CallToolResult:
+    async def move_asset(*, source: Annotated[StrictStr, Field(description='Existing asset within db://assets')], destination: Annotated[StrictStr, Field(description='Unoccupied destination within db://assets with the same extension')]) -> ToolResult:
         return await call_editor(bridge, 'move_asset', {'source': source, 'destination': destination})
 
     @mcp.tool(
@@ -403,7 +404,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def delete_asset(*, path: Annotated[StrictStr, Field(description='Project asset path, relative to assets or a db://assets URL')]) -> CallToolResult:
+    async def delete_asset(*, path: Annotated[StrictStr, Field(description='Project asset path, relative to assets or a db://assets URL')]) -> ToolResult:
         return await call_editor(bridge, 'delete_asset', {'path': path})
 
     @mcp.tool(
@@ -415,7 +416,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def refresh_assets(*, path: Annotated[StrictStr, Field(description='Project assets directory')] = 'db://assets') -> CallToolResult:
+    async def refresh_assets(*, path: Annotated[StrictStr, Field(description='Project assets directory')] = 'db://assets') -> ToolResult:
         return await call_editor(bridge, 'refresh_assets', {'path': path})
 
     @mcp.tool(
@@ -427,7 +428,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_console_logs(*, count: Annotated[StrictInt, Field(description='Maximum number of entries to return')] = 50, level: Annotated[StrictStr, Field(description='all, log, info, warn, or error')] = 'all') -> CallToolResult:
+    async def get_console_logs(*, count: Annotated[StrictInt, Field(description='Maximum number of entries to return')] = 50, level: Annotated[StrictStr, Field(description='all, log, info, warn, or error')] = 'all') -> ToolResult:
         return await call_editor(bridge, 'get_console_logs', {'count': count, 'level': level})
 
     @mcp.tool(
@@ -439,7 +440,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def mark_console() -> CallToolResult:
+    async def mark_console() -> ToolResult:
         return await call_editor(bridge, 'mark_console', {})
 
     @mcp.tool(
@@ -451,7 +452,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_console_logs_since(*, mark_id: Annotated[StrictStr, Field(description='ID returned by mark_console')]) -> CallToolResult:
+    async def get_console_logs_since(*, mark_id: Annotated[StrictStr, Field(description='ID returned by mark_console')]) -> ToolResult:
         return await call_editor(bridge, 'get_console_logs_since', {'mark_id': mark_id})
 
     @mcp.tool(
@@ -463,7 +464,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def enter_play_mode() -> CallToolResult:
+    async def enter_play_mode() -> ToolResult:
         return await call_editor(bridge, 'enter_play_mode', {})
 
     @mcp.tool(
@@ -475,7 +476,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def exit_play_mode() -> CallToolResult:
+    async def exit_play_mode() -> ToolResult:
         return await call_editor(bridge, 'exit_play_mode', {})
 
     @mcp.tool(
@@ -487,7 +488,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def is_playing() -> CallToolResult:
+    async def is_playing() -> ToolResult:
         return await call_editor(bridge, 'is_playing', {})
 
     @mcp.tool(
@@ -499,7 +500,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_play_state() -> CallToolResult:
+    async def get_play_state() -> ToolResult:
         return await call_editor(bridge, 'get_play_state', {})
 
     @mcp.tool(
@@ -511,7 +512,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def pause_play_mode(*, paused: Annotated[StrictBool, Field(description='Whether the preview should be paused')] = True) -> CallToolResult:
+    async def pause_play_mode(*, paused: Annotated[StrictBool, Field(description='Whether the preview should be paused')] = True) -> ToolResult:
         return await call_editor(bridge, 'pause_play_mode', {'paused': paused})
 
     @mcp.tool(
@@ -523,7 +524,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_compile_errors() -> CallToolResult:
+    async def get_compile_errors() -> ToolResult:
         return await call_editor(bridge, 'get_compile_errors', {})
 
     @mcp.tool(
@@ -535,7 +536,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def is_compiling() -> CallToolResult:
+    async def is_compiling() -> ToolResult:
         return await call_editor(bridge, 'is_compiling', {})
 
     @mcp.tool(
@@ -547,7 +548,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def sync_cocos(*, timeout: Annotated[StrictFloat, Field(description='Maximum wait in seconds')] = 15.0) -> CallToolResult:
+    async def sync_cocos(*, timeout: Annotated[StrictFloat, Field(description='Maximum wait in seconds')] = 15.0) -> ToolResult:
         return await call_editor(bridge, 'sync_cocos', {'timeout': timeout})
 
     @mcp.tool(
@@ -559,7 +560,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def screenshot() -> CallToolResult:
+    async def screenshot() -> ToolResult:
         return await call_editor(bridge, 'screenshot', {})
 
     @mcp.tool(
@@ -571,7 +572,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def screenshot_game() -> CallToolResult:
+    async def screenshot_game() -> ToolResult:
         return await call_editor(bridge, 'screenshot_game', {})
 
     @mcp.tool(
@@ -583,7 +584,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_mcp_port() -> CallToolResult:
+    async def get_mcp_port() -> ToolResult:
         return await call_editor(bridge, 'get_mcp_port', {})
 
     @mcp.tool(
@@ -595,7 +596,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def set_mcp_port(*, port: Annotated[StrictInt, Field(description='TCP port or 0 for automatic allocation')]) -> CallToolResult:
+    async def set_mcp_port(*, port: Annotated[StrictInt, Field(description='TCP port or 0 for automatic allocation')]) -> ToolResult:
         return await call_editor(bridge, 'set_mcp_port', {'port': port})
 
     @mcp.tool(
@@ -607,7 +608,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_mcp_security_level() -> CallToolResult:
+    async def get_mcp_security_level() -> ToolResult:
         return await call_editor(bridge, 'get_mcp_security_level', {})
 
     @mcp.tool(
@@ -619,7 +620,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def set_mcp_security_level(*, level: Annotated[StrictStr, Field(description='Strict, Standard or AllowAll')]) -> CallToolResult:
+    async def set_mcp_security_level(*, level: Annotated[StrictStr, Field(description='Strict, Standard or AllowAll')]) -> ToolResult:
         return await call_editor(bridge, 'set_mcp_security_level', {'level': level})
 
     @mcp.tool(
@@ -631,7 +632,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def is_mcp_tool_enabled(*, tool_name: Annotated[StrictStr, Field(description='Name of a Creator MCP tool')]) -> CallToolResult:
+    async def is_mcp_tool_enabled(*, tool_name: Annotated[StrictStr, Field(description='Name of a Creator MCP tool')]) -> ToolResult:
         return await call_editor(bridge, 'is_mcp_tool_enabled', {'tool_name': tool_name})
 
     @mcp.tool(
@@ -643,7 +644,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def set_mcp_tool_enabled(*, tool_name: Annotated[StrictStr, Field(description='Name of a Creator MCP tool')], enabled: Annotated[StrictBool, Field(description='Whether the tool should be enabled')]) -> CallToolResult:
+    async def set_mcp_tool_enabled(*, tool_name: Annotated[StrictStr, Field(description='Name of a Creator MCP tool')], enabled: Annotated[StrictBool, Field(description='Whether the tool should be enabled')]) -> ToolResult:
         return await call_editor(bridge, 'set_mcp_tool_enabled', {'tool_name': tool_name, 'enabled': enabled})
 
     @mcp.tool(
@@ -655,7 +656,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_mcp_tool_names() -> CallToolResult:
+    async def get_mcp_tool_names() -> ToolResult:
         return await call_editor(bridge, 'get_mcp_tool_names', {})
 
     @mcp.tool(
@@ -667,7 +668,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_mcp_catalog_categories() -> CallToolResult:
+    async def get_mcp_catalog_categories() -> ToolResult:
         return await call_editor(bridge, 'get_mcp_catalog_categories', {})
 
     @mcp.tool(
@@ -679,7 +680,7 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def apply_mcp_tool_preset(*, preset: Annotated[StrictStr, Field(description='Minimal, Full or NoVisuals')]) -> CallToolResult:
+    async def apply_mcp_tool_preset(*, preset: Annotated[StrictStr, Field(description='Minimal, Full or NoVisuals')]) -> ToolResult:
         return await call_editor(bridge, 'apply_mcp_tool_preset', {'preset': preset})
 
 
@@ -693,7 +694,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def list_components(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> CallToolResult:
+    async def list_components(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> ToolResult:
         return await call_editor(bridge, 'list_components', {'node_uuid': node_uuid})
 
     @mcp.tool(
@@ -705,7 +706,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_component(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], component_uuid: Annotated[StrictStr, Field(description='Component UUID on this node')]) -> CallToolResult:
+    async def get_component(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], component_uuid: Annotated[StrictStr, Field(description='Component UUID on this node')]) -> ToolResult:
         return await call_editor(bridge, 'get_component', {'node_uuid': node_uuid, 'component_uuid': component_uuid})
 
     @mcp.tool(
@@ -717,7 +718,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def add_component(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], component_type: Annotated[StrictStr, Field(description='Registered component type or class ID')]) -> CallToolResult:
+    async def add_component(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], component_type: Annotated[StrictStr, Field(description='Registered component type or class ID')]) -> ToolResult:
         return await call_editor(bridge, 'add_component', {'node_uuid': node_uuid, 'component_type': component_type})
 
     @mcp.tool(
@@ -729,7 +730,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def remove_component(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], component_uuid: Annotated[StrictStr, Field(description='Component UUID on this node')]) -> CallToolResult:
+    async def remove_component(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], component_uuid: Annotated[StrictStr, Field(description='Component UUID on this node')]) -> ToolResult:
         return await call_editor(bridge, 'remove_component', {'node_uuid': node_uuid, 'component_uuid': component_uuid})
 
     @mcp.tool(
@@ -741,7 +742,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def set_component_property(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], component_uuid: Annotated[StrictStr, Field(description='Component UUID on this node')], prop: Annotated[StrictStr, Field(description='Property name')], value: Annotated[JsonValue, Field(description='JSON property value')]) -> CallToolResult:
+    async def set_component_property(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], component_uuid: Annotated[StrictStr, Field(description='Component UUID on this node')], prop: Annotated[StrictStr, Field(description='Property name')], value: Annotated[JsonValue, Field(description='JSON property value')]) -> ToolResult:
         return await call_editor(bridge, 'set_component_property', {'node_uuid': node_uuid, 'component_uuid': component_uuid, 'prop': prop, 'value': value})
 
     @mcp.tool(
@@ -753,7 +754,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def set_component_enabled(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], component_uuid: Annotated[StrictStr, Field(description='Component UUID on this node')], enabled: Annotated[StrictBool, Field(description='Whether the component is enabled')]) -> CallToolResult:
+    async def set_component_enabled(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], component_uuid: Annotated[StrictStr, Field(description='Component UUID on this node')], enabled: Annotated[StrictBool, Field(description='Whether the component is enabled')]) -> ToolResult:
         return await call_editor(bridge, 'set_component_enabled', {'node_uuid': node_uuid, 'component_uuid': component_uuid, 'enabled': enabled})
 
     @mcp.tool(
@@ -765,7 +766,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def create_material(*, path: Annotated[StrictStr, Field(description='Destination db://assets URL ending in .mtl')], shader: Annotated[StrictStr, Field(description='Built-in effect name or project Effect Asset URL or UUID')] = 'builtin-standard') -> CallToolResult:
+    async def create_material(*, path: Annotated[StrictStr, Field(description='Destination db://assets URL ending in .mtl')], shader: Annotated[StrictStr, Field(description='Built-in effect name or project Effect Asset URL or UUID')] = 'builtin-standard') -> ToolResult:
         return await call_editor(bridge, 'create_material', {'path': path, 'shader': shader})
 
     @mcp.tool(
@@ -777,7 +778,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_material(*, path: Annotated[StrictStr, Field(description='Project Material URL or UUID, or empty for a renderer slot')] = '', object_path: Annotated[StrictStr, Field(description='Renderer node UUID or scene-relative path')] = '', slot: Annotated[StrictInt, Field(description='Zero-based renderer slot')] = 0) -> CallToolResult:
+    async def get_material(*, path: Annotated[StrictStr, Field(description='Project Material URL or UUID, or empty for a renderer slot')] = '', object_path: Annotated[StrictStr, Field(description='Renderer node UUID or scene-relative path')] = '', slot: Annotated[StrictInt, Field(description='Zero-based renderer slot')] = 0) -> ToolResult:
         return await call_editor(bridge, 'get_material', {'path': path, 'object_path': object_path, 'slot': slot})
 
     @mcp.tool(
@@ -789,7 +790,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def set_material_property(*, path: Annotated[StrictStr, Field(description='Project Material Asset DB URL or UUID')], prop: Annotated[StrictStr, Field(description='Property name')], value: Annotated[JsonValue, Field(description='JSON property value')]) -> CallToolResult:
+    async def set_material_property(*, path: Annotated[StrictStr, Field(description='Project Material Asset DB URL or UUID')], prop: Annotated[StrictStr, Field(description='Property name')], value: Annotated[JsonValue, Field(description='JSON property value')]) -> ToolResult:
         return await call_editor(bridge, 'set_material_property', {'path': path, 'prop': prop, 'value': value})
 
     @mcp.tool(
@@ -801,7 +802,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def assign_material(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], material_path: Annotated[StrictStr, Field(description='Project Material URL or UUID')], slot: Annotated[StrictInt, Field(description='Zero-based renderer slot')] = 0) -> CallToolResult:
+    async def assign_material(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], material_path: Annotated[StrictStr, Field(description='Project Material URL or UUID')], slot: Annotated[StrictInt, Field(description='Zero-based renderer slot')] = 0) -> ToolResult:
         return await call_editor(bridge, 'assign_material', {'object_path': object_path, 'material_path': material_path, 'slot': slot})
 
     @mcp.tool(
@@ -813,7 +814,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def list_material_properties(*, path: Annotated[StrictStr, Field(description='Project Material Asset DB URL or UUID')]) -> CallToolResult:
+    async def list_material_properties(*, path: Annotated[StrictStr, Field(description='Project Material Asset DB URL or UUID')]) -> ToolResult:
         return await call_editor(bridge, 'list_material_properties', {'path': path})
 
     @mcp.tool(
@@ -825,7 +826,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def list_animations(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')]) -> CallToolResult:
+    async def list_animations(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')]) -> ToolResult:
         return await call_editor(bridge, 'list_animations', {'object_path': object_path})
 
     @mcp.tool(
@@ -837,7 +838,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_animation(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], name: Annotated[StrictStr, Field(description='Attached clip name')]) -> CallToolResult:
+    async def get_animation(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], name: Annotated[StrictStr, Field(description='Attached clip name')]) -> ToolResult:
         return await call_editor(bridge, 'get_animation', {'object_path': object_path, 'name': name})
 
     @mcp.tool(
@@ -849,7 +850,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def play_animation(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], name: Annotated[StrictStr, Field(description='Attached clip name')], speed: Annotated[StrictFloat, Field(description='Playback speed multiplier')] = 1.0) -> CallToolResult:
+    async def play_animation(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], name: Annotated[StrictStr, Field(description='Attached clip name')], speed: Annotated[StrictFloat, Field(description='Playback speed multiplier')] = 1.0) -> ToolResult:
         return await call_editor(bridge, 'play_animation', {'object_path': object_path, 'name': name, 'speed': speed})
 
     @mcp.tool(
@@ -861,7 +862,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def stop_animation(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')]) -> CallToolResult:
+    async def stop_animation(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')]) -> ToolResult:
         return await call_editor(bridge, 'stop_animation', {'object_path': object_path})
 
     @mcp.tool(
@@ -873,7 +874,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def set_animation_property(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], name: Annotated[StrictStr, Field(description='Attached clip name')], prop: Annotated[StrictStr, Field(description='Property name')], value: Annotated[JsonValue, Field(description='JSON property value')]) -> CallToolResult:
+    async def set_animation_property(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], name: Annotated[StrictStr, Field(description='Attached clip name')], prop: Annotated[StrictStr, Field(description='Property name')], value: Annotated[JsonValue, Field(description='JSON property value')]) -> ToolResult:
         return await call_editor(bridge, 'set_animation_property', {'object_path': object_path, 'name': name, 'prop': prop, 'value': value})
 
     @mcp.tool(
@@ -885,7 +886,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def create_animation_clip(*, path: Annotated[StrictStr, Field(description='Destination db://assets URL ending in .anim')], name: Annotated[StrictStr, Field(description='Clip name, or empty to use the file stem')] = '') -> CallToolResult:
+    async def create_animation_clip(*, path: Annotated[StrictStr, Field(description='Destination db://assets URL ending in .anim')], name: Annotated[StrictStr, Field(description='Clip name, or empty to use the file stem')] = '') -> ToolResult:
         return await call_editor(bridge, 'create_animation_clip', {'path': path, 'name': name})
 
     @mcp.tool(
@@ -897,7 +898,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def attach_animation_clip(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], path: Annotated[StrictStr, Field(description='Project AnimationClip URL or UUID')], make_default: Annotated[StrictBool, Field(description='Set the clip as the default')] = False) -> CallToolResult:
+    async def attach_animation_clip(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], path: Annotated[StrictStr, Field(description='Project AnimationClip URL or UUID')], make_default: Annotated[StrictBool, Field(description='Set the clip as the default')] = False) -> ToolResult:
         return await call_editor(bridge, 'attach_animation_clip', {'object_path': object_path, 'path': path, 'make_default': make_default})
 
     @mcp.tool(
@@ -909,7 +910,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_particle_system(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')]) -> CallToolResult:
+    async def get_particle_system(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')]) -> ToolResult:
         return await call_editor(bridge, 'get_particle_system', {'object_path': object_path})
 
     @mcp.tool(
@@ -921,7 +922,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def set_particle_property(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], prop: Annotated[StrictStr, Field(description='Property name')], value: Annotated[JsonValue, Field(description='JSON property value')]) -> CallToolResult:
+    async def set_particle_property(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], prop: Annotated[StrictStr, Field(description='Property name')], value: Annotated[JsonValue, Field(description='JSON property value')]) -> ToolResult:
         return await call_editor(bridge, 'set_particle_property', {'object_path': object_path, 'prop': prop, 'value': value})
 
     @mcp.tool(
@@ -933,7 +934,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def play_particles(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')]) -> CallToolResult:
+    async def play_particles(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')]) -> ToolResult:
         return await call_editor(bridge, 'play_particles', {'object_path': object_path})
 
     @mcp.tool(
@@ -945,7 +946,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def stop_particles(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')]) -> CallToolResult:
+    async def stop_particles(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')]) -> ToolResult:
         return await call_editor(bridge, 'stop_particles', {'object_path': object_path})
 
     @mcp.tool(
@@ -957,7 +958,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def list_tracks(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')]) -> CallToolResult:
+    async def list_tracks(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')]) -> ToolResult:
         return await call_editor(bridge, 'list_tracks', {'object_path': object_path})
 
     @mcp.tool(
@@ -969,7 +970,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def add_track(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], track_type: Annotated[StrictStr, Field(description='real or vector3')], target: Annotated[StrictStr, Field(description='Property on root, or child/path#component#property with an empty component for a node property')]) -> CallToolResult:
+    async def add_track(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], track_type: Annotated[StrictStr, Field(description='real or vector3')], target: Annotated[StrictStr, Field(description='Property on root, or child/path#component#property with an empty component for a node property')]) -> ToolResult:
         return await call_editor(bridge, 'add_track', {'object_path': object_path, 'track_type': track_type, 'target': target})
 
     @mcp.tool(
@@ -981,7 +982,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def set_keyframe(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], track: Annotated[StrictStr, Field(description='Track ID from list_tracks')], time: Annotated[StrictFloat, Field(description='Time in seconds')], value: Annotated[JsonValue, Field(description='JSON property value')]) -> CallToolResult:
+    async def set_keyframe(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], track: Annotated[StrictStr, Field(description='Track ID from list_tracks')], time: Annotated[StrictFloat, Field(description='Time in seconds')], value: Annotated[JsonValue, Field(description='JSON property value')]) -> ToolResult:
         return await call_editor(bridge, 'set_keyframe', {'object_path': object_path, 'track': track, 'time': time, 'value': value})
 
     @mcp.tool(
@@ -993,7 +994,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_keyframes(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], track: Annotated[StrictStr, Field(description='Track ID from list_tracks')]) -> CallToolResult:
+    async def get_keyframes(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], track: Annotated[StrictStr, Field(description='Track ID from list_tracks')]) -> ToolResult:
         return await call_editor(bridge, 'get_keyframes', {'object_path': object_path, 'track': track})
 
     @mcp.tool(
@@ -1005,7 +1006,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def remove_track(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], track: Annotated[StrictStr, Field(description='Track ID from list_tracks')]) -> CallToolResult:
+    async def remove_track(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], track: Annotated[StrictStr, Field(description='Track ID from list_tracks')]) -> ToolResult:
         return await call_editor(bridge, 'remove_track', {'object_path': object_path, 'track': track})
 
     @mcp.tool(
@@ -1017,7 +1018,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def play_timeline(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], from_time: Annotated[StrictFloat, Field(description='Start time in seconds')] = 0.0) -> CallToolResult:
+    async def play_timeline(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')], from_time: Annotated[StrictFloat, Field(description='Start time in seconds')] = 0.0) -> ToolResult:
         return await call_editor(bridge, 'play_timeline', {'object_path': object_path, 'from_time': from_time})
 
     @mcp.tool(
@@ -1029,7 +1030,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def stop_timeline(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')]) -> CallToolResult:
+    async def stop_timeline(*, object_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative node path')]) -> ToolResult:
         return await call_editor(bridge, 'stop_timeline', {'object_path': object_path})
 
     @mcp.tool(
@@ -1041,7 +1042,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def list_signals(*, node_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative path')]) -> CallToolResult:
+    async def list_signals(*, node_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative path')]) -> ToolResult:
         return await call_editor(bridge, 'list_signals', {'node_path': node_path})
 
     @mcp.tool(
@@ -1053,7 +1054,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def connect_signal(*, source: Annotated[StrictStr, Field(description='Source node UUID or unique scene-relative path')], signal: Annotated[StrictStr, Field(description='Event name from list_signals')], target: Annotated[StrictStr, Field(description='Target node UUID or unique scene-relative path')], method: Annotated[StrictStr, Field(description='Target component name and declared method separated by a period')]) -> CallToolResult:
+    async def connect_signal(*, source: Annotated[StrictStr, Field(description='Source node UUID or unique scene-relative path')], signal: Annotated[StrictStr, Field(description='Event name from list_signals')], target: Annotated[StrictStr, Field(description='Target node UUID or unique scene-relative path')], method: Annotated[StrictStr, Field(description='Target component name and declared method separated by a period')]) -> ToolResult:
         return await call_editor(bridge, 'connect_signal', {'source': source, 'signal': signal, 'target': target, 'method': method})
 
     @mcp.tool(
@@ -1065,7 +1066,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def disconnect_signal(*, source: Annotated[StrictStr, Field(description='Source node UUID or unique scene-relative path')], signal: Annotated[StrictStr, Field(description='Event name from list_signals')], target: Annotated[StrictStr, Field(description='Target node UUID or unique scene-relative path')], method: Annotated[StrictStr, Field(description='Target component name and declared method separated by a period')]) -> CallToolResult:
+    async def disconnect_signal(*, source: Annotated[StrictStr, Field(description='Source node UUID or unique scene-relative path')], signal: Annotated[StrictStr, Field(description='Event name from list_signals')], target: Annotated[StrictStr, Field(description='Target node UUID or unique scene-relative path')], method: Annotated[StrictStr, Field(description='Target component name and declared method separated by a period')]) -> ToolResult:
         return await call_editor(bridge, 'disconnect_signal', {'source': source, 'signal': signal, 'target': target, 'method': method})
 
     @mcp.tool(
@@ -1077,7 +1078,7 @@ def register_media(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_connections(*, node_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative path')], signal: Annotated[StrictStr, Field(description='Event name from list_signals')]) -> CallToolResult:
+    async def get_connections(*, node_path: Annotated[StrictStr, Field(description='Node UUID or unique scene-relative path')], signal: Annotated[StrictStr, Field(description='Event name from list_signals')]) -> ToolResult:
         return await call_editor(bridge, 'get_connections', {'node_path': node_path, 'signal': signal})
 
 
@@ -1091,7 +1092,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_node_path(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> CallToolResult:
+    async def get_node_path(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> ToolResult:
         return await call_editor(bridge, 'get_node_path', {'node_uuid': node_uuid})
 
     @mcp.tool(
@@ -1103,7 +1104,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_node_ancestors(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> CallToolResult:
+    async def get_node_ancestors(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> ToolResult:
         return await call_editor(bridge, 'get_node_ancestors', {'node_uuid': node_uuid})
 
     @mcp.tool(
@@ -1115,8 +1116,8 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_node_children(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> CallToolResult:
-        return await call_editor(bridge, 'get_node_children', {'node_uuid': node_uuid})
+    async def get_node_children(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], page_size: Annotated[StrictInt, Field(description='Maximum children per page, from 1 to 200')] = 200, cursor: Annotated[StrictStr, Field(description='Next cursor from the previous page. Restart without it if child order changes.')] = '') -> ToolResult:
+        return await call_editor(bridge, 'get_node_children', {'node_uuid': node_uuid, 'page_size': page_size, 'cursor': cursor})
 
     @mcp.tool(
         description='List descendants in hierarchy order up to a depth limit.',
@@ -1127,7 +1128,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_node_descendants(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], depth: Annotated[StrictInt, Field(description='Maximum descent from this node, between 1 and 64')] = 8) -> CallToolResult:
+    async def get_node_descendants(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], depth: Annotated[StrictInt, Field(description='Maximum descent from this node, between 1 and 64')] = 8) -> ToolResult:
         return await call_editor(bridge, 'get_node_descendants', {'node_uuid': node_uuid, 'depth': depth})
 
     @mcp.tool(
@@ -1139,7 +1140,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def resolve_node_path(*, path: Annotated[StrictStr, Field(description='Percent-escaped path from get_node_path, or / for the root')]) -> CallToolResult:
+    async def resolve_node_path(*, path: Annotated[StrictStr, Field(description='Percent-escaped path from get_node_path, or / for the root')]) -> ToolResult:
         return await call_editor(bridge, 'resolve_node_path', {'path': path})
 
     @mcp.tool(
@@ -1151,7 +1152,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def find_nodes_with_component(*, component_type: Annotated[StrictStr, Field(description='Registered Cocos class name such as cc.Camera')]) -> CallToolResult:
+    async def find_nodes_with_component(*, component_type: Annotated[StrictStr, Field(description='Registered Cocos class name such as cc.Camera')]) -> ToolResult:
         return await call_editor(bridge, 'find_nodes_with_component', {'component_type': component_type})
 
     @mcp.tool(
@@ -1163,7 +1164,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def describe_node(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> CallToolResult:
+    async def describe_node(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> ToolResult:
         return await call_editor(bridge, 'describe_node', {'node_uuid': node_uuid})
 
     @mcp.tool(
@@ -1175,7 +1176,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_local_transform(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> CallToolResult:
+    async def get_local_transform(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> ToolResult:
         return await call_editor(bridge, 'get_local_transform', {'node_uuid': node_uuid})
 
     @mcp.tool(
@@ -1187,7 +1188,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_world_transform(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> CallToolResult:
+    async def get_world_transform(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> ToolResult:
         return await call_editor(bridge, 'get_world_transform', {'node_uuid': node_uuid})
 
     @mcp.tool(
@@ -1199,7 +1200,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_spatial_context(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], radius: Annotated[StrictFloat, Field(description='Maximum world-space distance to siblings')] = 10.0) -> CallToolResult:
+    async def get_spatial_context(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], radius: Annotated[StrictFloat, Field(description='Maximum world-space distance to siblings')] = 10.0) -> ToolResult:
         return await call_editor(bridge, 'get_spatial_context', {'node_uuid': node_uuid, 'radius': radius})
 
     @mcp.tool(
@@ -1211,7 +1212,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def set_transform(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], transform: Annotated[dict[str, JsonValue], Field(description='Any of position, rotation (Euler degrees) and scale, each an XYZ array')]) -> CallToolResult:
+    async def set_transform(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], transform: Annotated[dict[str, JsonValue], Field(description='Any of position, rotation (Euler degrees) and scale, each an XYZ array')]) -> ToolResult:
         return await call_editor(bridge, 'set_transform', {'node_uuid': node_uuid, 'transform': transform})
 
     @mcp.tool(
@@ -1223,7 +1224,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def reset_node_transform(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> CallToolResult:
+    async def reset_node_transform(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> ToolResult:
         return await call_editor(bridge, 'reset_node_transform', {'node_uuid': node_uuid})
 
     @mcp.tool(
@@ -1235,7 +1236,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def transform_point_to_local(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], point: Annotated[list[JsonValue], Field(description='XYZ array of three numbers')]) -> CallToolResult:
+    async def transform_point_to_local(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], point: Annotated[list[JsonValue], Field(description='XYZ array of three numbers')]) -> ToolResult:
         return await call_editor(bridge, 'transform_point_to_local', {'node_uuid': node_uuid, 'point': point})
 
     @mcp.tool(
@@ -1247,7 +1248,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def transform_point_to_world(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], point: Annotated[list[JsonValue], Field(description='XYZ array of three numbers')]) -> CallToolResult:
+    async def transform_point_to_world(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], point: Annotated[list[JsonValue], Field(description='XYZ array of three numbers')]) -> ToolResult:
         return await call_editor(bridge, 'transform_point_to_world', {'node_uuid': node_uuid, 'point': point})
 
     @mcp.tool(
@@ -1259,7 +1260,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_node_property(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], property: Annotated[StrictStr, Field(description='One of name, active, layer, position, rotation, scale or mobility')]) -> CallToolResult:
+    async def get_node_property(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], property: Annotated[StrictStr, Field(description='One of name, active, layer, position, rotation, scale or mobility')]) -> ToolResult:
         return await call_editor(bridge, 'get_node_property', {'node_uuid': node_uuid, 'property': property})
 
     @mcp.tool(
@@ -1271,7 +1272,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def set_node_property(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], property: Annotated[StrictStr, Field(description='One of name, active, layer, position, rotation, scale or mobility')], value: Annotated[JsonValue, Field(description='Typed value, with vectors given as XYZ arrays and rotation in degrees')]) -> CallToolResult:
+    async def set_node_property(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], property: Annotated[StrictStr, Field(description='One of name, active, layer, position, rotation, scale or mobility')], value: Annotated[JsonValue, Field(description='Typed value, with vectors given as XYZ arrays and rotation in degrees')]) -> ToolResult:
         return await call_editor(bridge, 'set_node_property', {'node_uuid': node_uuid, 'property': property, 'value': value})
 
     @mcp.tool(
@@ -1283,7 +1284,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def set_node_active(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], active: Annotated[StrictBool, Field(description='Desired node-local activation')]) -> CallToolResult:
+    async def set_node_active(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], active: Annotated[StrictBool, Field(description='Desired node-local activation')]) -> ToolResult:
         return await call_editor(bridge, 'set_node_active', {'node_uuid': node_uuid, 'active': active})
 
     @mcp.tool(
@@ -1295,7 +1296,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def reparent_node(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], parent_uuid: Annotated[StrictStr, Field(description='Parent node UUID, or empty for the scene root')] = '', keep_world_transform: Annotated[StrictBool, Field(description='Preserve world-space transform during the move')] = True) -> CallToolResult:
+    async def reparent_node(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], parent_uuid: Annotated[StrictStr, Field(description='Parent node UUID, or empty for the scene root')] = '', keep_world_transform: Annotated[StrictBool, Field(description='Preserve world-space transform during the move')] = True) -> ToolResult:
         return await call_editor(bridge, 'reparent_node', {'node_uuid': node_uuid, 'parent_uuid': parent_uuid, 'keep_world_transform': keep_world_transform})
 
     @mcp.tool(
@@ -1307,7 +1308,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def duplicate_node(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> CallToolResult:
+    async def duplicate_node(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> ToolResult:
         return await call_editor(bridge, 'duplicate_node', {'node_uuid': node_uuid})
 
     @mcp.tool(
@@ -1319,7 +1320,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def instance_scene(*, asset_url: Annotated[StrictStr, Field(description='Project Asset Database URL or UUID')], parent_uuid: Annotated[StrictStr, Field(description='Parent node UUID, or empty for the scene root')] = '') -> CallToolResult:
+    async def instance_scene(*, asset_url: Annotated[StrictStr, Field(description='Project Asset Database URL or UUID')], parent_uuid: Annotated[StrictStr, Field(description='Parent node UUID, or empty for the scene root')] = '') -> ToolResult:
         return await call_editor(bridge, 'instance_scene', {'asset_url': asset_url, 'parent_uuid': parent_uuid})
 
     @mcp.tool(
@@ -1331,7 +1332,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def call_method(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], method: Annotated[StrictStr, Field(description='getSiblingIndex or isChildOf')], target_uuid: Annotated[StrictStr, Field(description='Ancestor UUID required by isChildOf')] = '') -> CallToolResult:
+    async def call_method(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], method: Annotated[StrictStr, Field(description='getSiblingIndex or isChildOf')], target_uuid: Annotated[StrictStr, Field(description='Ancestor UUID required by isChildOf')] = '') -> ToolResult:
         return await call_editor(bridge, 'call_method', {'node_uuid': node_uuid, 'method': method, 'target_uuid': target_uuid})
 
     @mcp.tool(
@@ -1343,7 +1344,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_scene_statistics() -> CallToolResult:
+    async def get_scene_statistics() -> ToolResult:
         return await call_editor(bridge, 'get_scene_statistics', {})
 
     @mcp.tool(
@@ -1355,7 +1356,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_scene_fingerprint() -> CallToolResult:
+    async def get_scene_fingerprint() -> ToolResult:
         return await call_editor(bridge, 'get_scene_fingerprint', {})
 
     @mcp.tool(
@@ -1367,7 +1368,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def capture_scene_snapshot() -> CallToolResult:
+    async def capture_scene_snapshot() -> ToolResult:
         return await call_editor(bridge, 'capture_scene_snapshot', {})
 
     @mcp.tool(
@@ -1379,7 +1380,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def diff_scene_snapshot(*, snapshot: Annotated[dict[str, JsonValue], Field(description='Snapshot object returned by capture_scene_snapshot')]) -> CallToolResult:
+    async def diff_scene_snapshot(*, snapshot: Annotated[dict[str, JsonValue], Field(description='Snapshot object returned by capture_scene_snapshot')]) -> ToolResult:
         return await call_editor(bridge, 'diff_scene_snapshot', {'snapshot': snapshot})
 
     @mcp.tool(
@@ -1391,7 +1392,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def verify_node_exists(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> CallToolResult:
+    async def verify_node_exists(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')]) -> ToolResult:
         return await call_editor(bridge, 'verify_node_exists', {'node_uuid': node_uuid})
 
     @mcp.tool(
@@ -1403,7 +1404,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def verify_node_transform(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], field: Annotated[StrictStr, Field(description='position, rotation_euler or scale')], expected: Annotated[list[JsonValue], Field(description='Expected XYZ vector; Euler rotation uses degrees')], tolerance: Annotated[StrictFloat, Field(description='Allowed absolute per-axis error')] = 0.001) -> CallToolResult:
+    async def verify_node_transform(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], field: Annotated[StrictStr, Field(description='position, rotation_euler or scale')], expected: Annotated[list[JsonValue], Field(description='Expected XYZ vector; Euler rotation uses degrees')], tolerance: Annotated[StrictFloat, Field(description='Allowed absolute per-axis error')] = 0.001) -> ToolResult:
         return await call_editor(bridge, 'verify_node_transform', {'node_uuid': node_uuid, 'field': field, 'expected': expected, 'tolerance': tolerance})
 
     @mcp.tool(
@@ -1415,7 +1416,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def verify_node_component(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], component_type: Annotated[StrictStr, Field(description='Registered Cocos class name such as cc.Camera')]) -> CallToolResult:
+    async def verify_node_component(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID in the active scene')], component_type: Annotated[StrictStr, Field(description='Registered Cocos class name such as cc.Camera')]) -> ToolResult:
         return await call_editor(bridge, 'verify_node_component', {'node_uuid': node_uuid, 'component_type': component_type})
 
     @mcp.tool(
@@ -1427,7 +1428,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def verify_scene_contract(*, contract: Annotated[dict[str, JsonValue], Field(description='Map from test name to {node_uuid, expectation}; supported fields are exists, name, parent_uuid, active, component, position, rotation_euler and scale')]) -> CallToolResult:
+    async def verify_scene_contract(*, contract: Annotated[dict[str, JsonValue], Field(description='Map from test name to {node_uuid, expectation}; supported fields are exists, name, parent_uuid, active, component, position, rotation_euler and scale')]) -> ToolResult:
         return await call_editor(bridge, 'verify_scene_contract', {'contract': contract})
 
     @mcp.tool(
@@ -1439,7 +1440,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def run_tests(*, contract: Annotated[dict[str, JsonValue], Field(description='Map from test name to {node_uuid, expectation}; supported fields are exists, name, parent_uuid, active, component, position, rotation_euler and scale')], filter: Annotated[StrictStr, Field(description='Run test names containing this text; empty runs all')] = '', mode: Annotated[StrictStr, Field(description='Editor scene contract test mode')] = 'editor') -> CallToolResult:
+    async def run_tests(*, contract: Annotated[dict[str, JsonValue], Field(description='Map from test name to {node_uuid, expectation}; supported fields are exists, name, parent_uuid, active, component, position, rotation_euler and scale')], filter: Annotated[StrictStr, Field(description='Run test names containing this text; empty runs all')] = '', mode: Annotated[StrictStr, Field(description='Editor scene contract test mode')] = 'editor') -> ToolResult:
         return await call_editor(bridge, 'run_tests', {'contract': contract, 'filter': filter, 'mode': mode})
 
     @mcp.tool(
@@ -1451,7 +1452,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_test_run(*, run_id: Annotated[StrictStr, Field(description='Run ID returned by run_tests')]) -> CallToolResult:
+    async def get_test_run(*, run_id: Annotated[StrictStr, Field(description='Run ID returned by run_tests')]) -> ToolResult:
         return await call_editor(bridge, 'get_test_run', {'run_id': run_id})
 
     @mcp.tool(
@@ -1463,7 +1464,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def list_scene_test_runs() -> CallToolResult:
+    async def list_scene_test_runs() -> ToolResult:
         return await call_editor(bridge, 'list_scene_test_runs', {})
 
     @mcp.tool(
@@ -1475,7 +1476,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_asset_dependencies(*, asset_url: Annotated[StrictStr, Field(description='Project Asset Database URL or UUID')], kind: Annotated[StrictStr, Field(description='Asset Database link kind: asset, script or all')] = 'all') -> CallToolResult:
+    async def get_asset_dependencies(*, asset_url: Annotated[StrictStr, Field(description='Project Asset Database URL or UUID')], kind: Annotated[StrictStr, Field(description='Asset Database link kind: asset, script or all')] = 'all') -> ToolResult:
         return await call_editor(bridge, 'get_asset_dependencies', {'asset_url': asset_url, 'kind': kind})
 
     @mcp.tool(
@@ -1487,7 +1488,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_asset_users(*, asset_url: Annotated[StrictStr, Field(description='Project Asset Database URL or UUID')], kind: Annotated[StrictStr, Field(description='Asset Database link kind: asset, script or all')] = 'all') -> CallToolResult:
+    async def get_asset_users(*, asset_url: Annotated[StrictStr, Field(description='Project Asset Database URL or UUID')], kind: Annotated[StrictStr, Field(description='Asset Database link kind: asset, script or all')] = 'all') -> ToolResult:
         return await call_editor(bridge, 'get_asset_users', {'asset_url': asset_url, 'kind': kind})
 
     @mcp.tool(
@@ -1499,7 +1500,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_asset_meta_summary(*, asset_url: Annotated[StrictStr, Field(description='Project Asset Database URL or UUID')]) -> CallToolResult:
+    async def get_asset_meta_summary(*, asset_url: Annotated[StrictStr, Field(description='Project Asset Database URL or UUID')]) -> ToolResult:
         return await call_editor(bridge, 'get_asset_meta_summary', {'asset_url': asset_url})
 
     @mcp.tool(
@@ -1511,7 +1512,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def resolve_asset_url(*, asset_uuid: Annotated[StrictStr, Field(description='Expanded Creator asset UUID, optionally with a sub-asset ID')]) -> CallToolResult:
+    async def resolve_asset_url(*, asset_uuid: Annotated[StrictStr, Field(description='Expanded Creator asset UUID, optionally with a sub-asset ID')]) -> ToolResult:
         return await call_editor(bridge, 'resolve_asset_url', {'asset_uuid': asset_uuid})
 
     @mcp.tool(
@@ -1523,7 +1524,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def filter_assets_by_type(*, asset_type: Annotated[StrictStr, Field(description='Exact asset type such as cc.SceneAsset')], path: Annotated[StrictStr, Field(description='Literal Asset Database folder URL')] = 'db://assets') -> CallToolResult:
+    async def filter_assets_by_type(*, asset_type: Annotated[StrictStr, Field(description='Exact asset type such as cc.SceneAsset')], path: Annotated[StrictStr, Field(description='Literal Asset Database folder URL')] = 'db://assets') -> ToolResult:
         return await call_editor(bridge, 'filter_assets_by_type', {'asset_type': asset_type, 'path': path})
 
     @mcp.tool(
@@ -1535,7 +1536,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def validate_references() -> CallToolResult:
+    async def validate_references() -> ToolResult:
         return await call_editor(bridge, 'validate_references', {})
 
     @mcp.tool(
@@ -1547,7 +1548,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def scan_scene() -> CallToolResult:
+    async def scan_scene() -> ToolResult:
         return await call_editor(bridge, 'scan_scene', {})
 
     @mcp.tool(
@@ -1559,7 +1560,7 @@ def register_scene(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def verify_after_change() -> CallToolResult:
+    async def verify_after_change() -> ToolResult:
         return await call_editor(bridge, 'verify_after_change', {})
 
 
@@ -1573,7 +1574,7 @@ def register_world(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def create_primitive_3d(*, name: Annotated[StrictStr, Field(description='New node name')], primitive: Annotated[StrictStr, Field(description='Shape: box, sphere, plane, cylinder or cone')] = 'box', parent_uuid: Annotated[StrictStr, Field(description='Parent node UUID, or empty for the scene root')] = '', size: Annotated[JsonValue, Field(description='Local XYZ dimensions as three positive numbers, or null for native size. Plane dimensions use X and Z.')] = None, color: Annotated[JsonValue, Field(description='RGBA byte array for a new project material, or null for the built-in material')] = None) -> CallToolResult:
+    async def create_primitive_3d(*, name: Annotated[StrictStr, Field(description='New node name')], primitive: Annotated[StrictStr, Field(description='Shape: box, sphere, plane, cylinder or cone')] = 'box', parent_uuid: Annotated[StrictStr, Field(description='Parent node UUID, or empty for the scene root')] = '', size: Annotated[JsonValue, Field(description='Local XYZ dimensions as three positive numbers, or null for native size. Plane dimensions use X and Z.')] = None, color: Annotated[JsonValue, Field(description='RGBA byte array for a new project material, or null for the built-in material')] = None) -> ToolResult:
         return await call_editor(bridge, 'create_primitive_3d', {'name': name, 'primitive': primitive, 'parent_uuid': parent_uuid, 'size': size, 'color': color})
 
     @mcp.tool(
@@ -1585,7 +1586,7 @@ def register_world(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_camera_3d(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID hosting a Camera component')]) -> CallToolResult:
+    async def get_camera_3d(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID hosting a Camera component')]) -> ToolResult:
         return await call_editor(bridge, 'get_camera_3d', {'node_uuid': node_uuid})
 
     @mcp.tool(
@@ -1597,7 +1598,7 @@ def register_world(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def set_camera_3d(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID hosting a Camera component')], settings: Annotated[dict[str, JsonValue], Field(description='Fields: projection (perspective or orthographic), fov, ortho_height, near, far, priority, visibility')]) -> CallToolResult:
+    async def set_camera_3d(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID hosting a Camera component')], settings: Annotated[dict[str, JsonValue], Field(description='Fields: projection (perspective or orthographic), fov, ortho_height, near, far, priority, visibility')]) -> ToolResult:
         return await call_editor(bridge, 'set_camera_3d', {'node_uuid': node_uuid, 'settings': settings})
 
     @mcp.tool(
@@ -1609,7 +1610,7 @@ def register_world(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_light_3d(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID hosting a supported light component')]) -> CallToolResult:
+    async def get_light_3d(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID hosting a supported light component')]) -> ToolResult:
         return await call_editor(bridge, 'get_light_3d', {'node_uuid': node_uuid})
 
     @mcp.tool(
@@ -1621,7 +1622,7 @@ def register_world(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def set_light_3d(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID hosting a supported light component')], settings: Annotated[dict[str, JsonValue], Field(description='Fields: color (RGBA bytes), intensity (illuminance or luminance), range, spot_angle (degrees)')]) -> CallToolResult:
+    async def set_light_3d(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID hosting a supported light component')], settings: Annotated[dict[str, JsonValue], Field(description='Fields: color (RGBA bytes), intensity (illuminance or luminance), range, spot_angle (degrees)')]) -> ToolResult:
         return await call_editor(bridge, 'set_light_3d', {'node_uuid': node_uuid, 'settings': settings})
 
     @mcp.tool(
@@ -1633,7 +1634,7 @@ def register_world(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def get_mesh_bounds_3d(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID hosting a MeshRenderer')]) -> CallToolResult:
+    async def get_mesh_bounds_3d(*, node_uuid: Annotated[StrictStr, Field(description='Node UUID hosting a MeshRenderer')]) -> ToolResult:
         return await call_editor(bridge, 'get_mesh_bounds_3d', {'node_uuid': node_uuid})
 
     @mcp.tool(
@@ -1645,7 +1646,7 @@ def register_world(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def project_world_to_screen_3d(*, camera_uuid: Annotated[StrictStr, Field(description='Node UUID hosting the Camera component')], point: Annotated[list[JsonValue], Field(description='World-space XYZ array')]) -> CallToolResult:
+    async def project_world_to_screen_3d(*, camera_uuid: Annotated[StrictStr, Field(description='Node UUID hosting the Camera component')], point: Annotated[list[JsonValue], Field(description='World-space XYZ array')]) -> ToolResult:
         return await call_editor(bridge, 'project_world_to_screen_3d', {'camera_uuid': camera_uuid, 'point': point})
 
     @mcp.tool(
@@ -1657,7 +1658,7 @@ def register_world(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def pick_scene_3d(*, camera_uuid: Annotated[StrictStr, Field(description='Node UUID hosting the Camera component')], x: Annotated[StrictFloat, Field(description='Render target X pixel')], y: Annotated[StrictFloat, Field(description='Render target Y pixel')]) -> CallToolResult:
+    async def pick_scene_3d(*, camera_uuid: Annotated[StrictStr, Field(description='Node UUID hosting the Camera component')], x: Annotated[StrictFloat, Field(description='Render target X pixel')], y: Annotated[StrictFloat, Field(description='Render target Y pixel')]) -> ToolResult:
         return await call_editor(bridge, 'pick_scene_3d', {'camera_uuid': camera_uuid, 'x': x, 'y': y})
 
 DOMAIN_REGISTRARS = {

@@ -102,9 +102,9 @@ The audit in the sibling `biome-mcp` checkout measures UTF-8 bytes and `o200k_ba
 
 | Output | Full profile or JSON | Compact default |
 | --- | ---: | ---: |
-| MCP `tools/list` | 63,785 bytes / 13,867 tokens | 2,147 bytes / 509 tokens |
-| MCP tree | 1,923 bytes / 728 tokens | 277 bytes / 80 tokens |
-| CLI tree | 853 bytes / 341 tokens | 181 bytes / 45 tokens |
+| MCP `tools/list` | 15,136 tokens | 555 tokens |
+| MCP tree | 760 tokens | 300 tokens |
+| CLI tree | 341 tokens | 238 tokens |
 
 From this repository root, run the audit after setting up the Observatory fixture above.
 

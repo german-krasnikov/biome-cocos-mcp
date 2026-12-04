@@ -111,12 +111,15 @@ function acceptance(cc, data) {
 
         const tree = (depth) => sceneCommand(main, 'get_scene_tree', { depth });
         assertEqual(tree(0), {
-            scene_uuid: mainId, name: 'Main', root: { uuid: mainId, name: 'Main', active: true, children: [] }, truncated: false,
+            scene_uuid: mainId, name: 'Main', root: { uuid: mainId, name: 'Main', active: true, children: [] }, truncated: true,
+            tree_limits: { reasons: ['depth'], root_id: mainId, depth: 0, max_nodes: 1000, resume_roots: [mainId] },
         }, 'depth zero');
         assertEqual(tree(1).root.children.map((node) => [node.uuid, node.children.length]), [
             [parentId, 0], [siblingId, 0],
         ], 'depth one and order');
-        assertEqual(tree(2).root.children[0].children[0].uuid, nestedId, 'nested child identity');
+        assertEqual(tree(1).tree_limits.resume_roots, [parentId], 'depth continuation by UUID');
+        const branch = sceneCommand(main, 'get_scene_tree', { depth: 1, root_id: parentId });
+        assertEqual(branch.root.children[0].uuid, nestedId, 'nested child identity');
         assertEqual(sceneCommand(main, 'find_nodes', { pattern: 'Tw?n' }), {
             nodes: [
                 { uuid: nestedId, name: 'Twin', path: 'FixtureParent/Twin' },
