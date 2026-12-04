@@ -24,7 +24,7 @@ async def exercise_catalog(session):
                 result = await session.call_tool(request["cmd"], request["args"])
                 if result.is_error:
                     message = " ".join(getattr(item, "text", "") for item in result.content)
-                    match = re.search(r": ([a-z_]+): ", message)
+                    match = re.match(r"([a-z_]+): ", message)
                     reply = {"error": message, "code": match[1] if match else "tool_error"}
                 else:
                     data = result.structured_content
