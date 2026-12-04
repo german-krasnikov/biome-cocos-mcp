@@ -4,7 +4,7 @@ Use an MCP client to inspect and edit Cocos Creator scenes and assets, control e
 
 [Play or download the browser demos](https://german-krasnikov.github.io/biome-html/cocos/)
 
-For the shared engine core, use revision `c6f5865` from [biome-game-engine-core-mcp](https://github.com/german-krasnikov/biome-game-engine-core-mcp/tree/c6f5865224e569eff2649d62c8e7dbe353f99379). CI checks out biome-mcp 0.2.0 at `51fc3ccaf403` and the shared engine core at the revision above.
+For the shared engine core, use revision `c6f5865` from [biome-game-engine-core-mcp](https://github.com/german-krasnikov/biome-game-engine-core-mcp/tree/c6f5865224e569eff2649d62c8e7dbe353f99379). CI checks out biome-mcp 0.2.0 at `595fa241c579` and the shared engine core at the revision above.
 
 ## Build and install
 
