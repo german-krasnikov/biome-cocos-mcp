@@ -4,20 +4,20 @@ Use an MCP client to inspect and edit Cocos Creator scenes and assets, control e
 
 [Play or download the browser demos](https://german-krasnikov.github.io/biome-html/cocos/)
 
-For the shared engine core, use revision `c6f5865` from [biome-game-engine-core-mcp](https://github.com/german-krasnikov/biome-game-engine-core-mcp/tree/c6f5865224e569eff2649d62c8e7dbe353f99379). CI checks out biome-mcp 0.2.0 at `595fa241c579` and the shared engine core at the revision above.
+The server requires `biome-editor-core`, which installs the shared `biome-mcp` runtime. CI uses the revisions from `server/uv.lock` for its source-based checks.
 
 ## Build and install
 
-Use Python 3.11 or newer, `uv`, and Node.js with npm. Put the `biome-mcp` and `biome-game-engine-core-mcp` checkouts alongside this repository. Run these commands from this repository's root.
+Use Python 3.11 or newer, `uv`, and Node.js with npm. Run these commands from this repository's root.
 
 ```sh
-uv sync --project server --locked --reinstall-package biome-mcp
+uv sync --project server --locked
 (cd cocos-extension && npm ci && npm run build)
 uv tool install --editable ./server
 cocos-mcp list
 ```
 
-The uv lock selects the tested Git revisions of biome-mcp 0.2.0 (FastMCP 4.2.6) and biome-editor-core. The sibling checkouts are used for code generation and the catalog audit.
+The uv lock selects the tested Git revisions of biome-mcp 0.2.0 (FastMCP 4.2.6) and biome-editor-core. For code generation, place the pinned `biome-game-engine-core-mcp` and local `biome-dsl` checkouts alongside this repository. The catalog audit uses a sibling `biome-mcp` checkout at the locked revision.
 
 The last command lists engine tool names. If your shell cannot find the installed command, locate it with `uv tool dir --bin`. The locked project environment also provides `server/.venv/bin/cocos-mcp` on macOS.
 
