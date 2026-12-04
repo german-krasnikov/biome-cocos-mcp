@@ -60,3 +60,17 @@ test-project-3d/local/
 test-project-3d/temp/
 test-project-3d/profiles/
 test-project-3d/settings/v2/packages/information.json
+
+# Local plans and agent settings
+.agent/
+.cursor/
+.windsurf/
+.gemini/
+.opencode/
+.cline/
+.roo/
+AGENTS.md
+GEMINI.md
+**/.vscode/mcp.json
+.cursorrules
+.windsurfrules
