@@ -2,9 +2,15 @@
 
 Follow the [README setup](../README.md#quickstart), open `assets/Main.scene` from the disposable fixture, and export `COCOS_MCP_PROJECT_PATH`. The output below came from Cocos Creator 3.8.8. The UUIDs are for this fixture. Use the UUIDs returned by your own project when running an instance-specific command.
 
-[Watch the terminal replay](assets/cli-terminal.svg) · [Watch the illustrative Claude Desktop-style replay](assets/cli-claude.svg)
+## Terminal replay
+
+![Animated terminal replay of five verified tasks](assets/cli-terminal.svg)
+
+## Claude Desktop-style replay
 
 The chat replay is illustrative, not a screenshot or a recorded Claude conversation. The tool results were captured through the same adapter over MCP stdio. The example assistant text shows one way to summarize those results.
+
+![Illustrative Claude Desktop-style replay](assets/cli-claude.svg)
 
 <details>
 <summary>1. Read the scene hierarchy</summary>
