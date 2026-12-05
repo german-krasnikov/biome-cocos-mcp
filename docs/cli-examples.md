@@ -4,21 +4,148 @@ Follow the [README setup](../README.md#quickstart), open `assets/Main.scene` fro
 
 ## Claude Code via Bash
 
-![Claude Code running the CLI through Bash](assets/cli-claude-code.svg)
+![Claude Code-style workflow replay](assets/cli-claude-code.svg)
 
-Captured from actual Claude Code Bash calls to the installed CLI on a disposable fixture.
+Illustrated from an actual Claude Code session. The prompts are verbatim and the replies summarize verified CLI results.
 
 ## Claude Desktop-style replay
 
 ![Illustrative Claude Desktop-style replay](assets/cli-claude.svg)
 
-Illustrative conversation using captured MCP tool results, not a screenshot or a recorded Claude conversation.
+Illustrated Claude Desktop-style conversation showing the same CLI-verified workflow. This is not a recording of an MCP session.
 
 ## System-shell walkthrough
 
 ![Verified system-shell walkthrough](assets/cli-terminal.svg)
 
 A system-shell walkthrough. The installed CLI has no built-in interactive prompt.
+
+## Recorded workflow
+
+The five requests below were sent in English to one Claude Code 2.1.337
+print-mode session per project. The display is illustrated, not a screen
+recording. Each collapsed turn includes the actual Bash calls and their
+tool results, with trailing whitespace trimmed. No MCP servers were loaded
+for this capture.
+
+<details>
+<summary>Prepare this workflow fixture</summary>
+
+Follow the [Cocos setup](../README.md#quickstart), select a disposable copy
+of the bundled fixture, and open `Main.scene`. Run from the isolated workspace
+described below. The created node ID is generated at runtime. Substitute the
+ID from your own create result when repeating the workflow. Close the scene
+without saving to discard the changes.
+
+</details>
+
+<details>
+<summary>1. Add a checkpoint under FixtureParent.</summary>
+
+```sh
+./cocos-mcp call create_node '{"name":"Checkpoint","parent_uuid":"5db177e5-2cb1-5690-8010-fd1f6cfc962d"}' --json --fields uuid,name,parent_uuid
+```
+
+The first attempt returned an error.
+
+```text
+Exit code 1
+Result fields and conditional reads apply to read tools only
+```
+
+```sh
+./cocos-mcp call create_node '{"name":"Checkpoint","parent_uuid":"5db177e5-2cb1-5690-8010-fd1f6cfc962d"}' --json
+```
+
+```text
+{"uuid":"d6ar7efbNCwK6qpXw24k3l","name":"Checkpoint"}
+```
+
+```sh
+./cocos-mcp call describe_node '{"node_uuid":"d6ar7efbNCwK6qpXw24k3l"}' --json
+```
+
+```text
+{"uuid":"d6ar7efbNCwK6qpXw24k3l","name":"Checkpoint","active":true,"path":"/FixtureParent/Checkpoint","parent_uuid":"5db177e5-2cb1-5690-8010-fd1f6cfc962d","child_count":0,"active_in_hierarchy":true,"layer":1073741824,"local_transform":{"position":{"x":0,"y":0,"z":0},"rotation_euler":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1}},"world_transform":{"position":{"x":2,"y":3,"z":4},"rotation":{"x":0,"y":0,"z":0,"w":1},"scale":{"x":1,"y":1,"z":1}},"components":[]}
+```
+
+</details>
+
+<details>
+<summary>2. Move it to (120, 40, 0).</summary>
+
+```sh
+./cocos-mcp call set_transform '{"node_uuid":"d6ar7efbNCwK6qpXw24k3l","transform":{"position":[120,40,0]}}' --json
+```
+
+```text
+{"uuid":"d6ar7efbNCwK6qpXw24k3l","properties":{"position":{"x":120,"y":40,"z":0}}}
+```
+
+```sh
+./cocos-mcp call describe_node '{"node_uuid":"d6ar7efbNCwK6qpXw24k3l"}' --json
+```
+
+```text
+{"uuid":"d6ar7efbNCwK6qpXw24k3l","name":"Checkpoint","active":true,"path":"/FixtureParent/Checkpoint","parent_uuid":"5db177e5-2cb1-5690-8010-fd1f6cfc962d","child_count":0,"active_in_hierarchy":true,"layer":1073741824,"local_transform":{"position":{"x":120,"y":40,"z":0},"rotation_euler":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1}},"world_transform":{"position":{"x":122,"y":43,"z":4},"rotation":{"x":0,"y":0,"z":0,"w":1},"scale":{"x":1,"y":1,"z":1}},"components":[]}
+```
+
+</details>
+
+<details>
+<summary>3. Rotate it 30 degrees around Z.</summary>
+
+```sh
+./cocos-mcp call set_transform '{"node_uuid":"d6ar7efbNCwK6qpXw24k3l","transform":{"rotation":[0,0,30]}}' --json
+```
+
+```text
+{"uuid":"d6ar7efbNCwK6qpXw24k3l","properties":{"rotation":{"x":0,"y":0,"z":30}}}
+```
+
+```sh
+./cocos-mcp call describe_node '{"node_uuid":"d6ar7efbNCwK6qpXw24k3l"}' --json
+```
+
+```text
+{"uuid":"d6ar7efbNCwK6qpXw24k3l","name":"Checkpoint","active":true,"path":"/FixtureParent/Checkpoint","parent_uuid":"5db177e5-2cb1-5690-8010-fd1f6cfc962d","child_count":0,"active_in_hierarchy":true,"layer":1073741824,"local_transform":{"position":{"x":120,"y":40,"z":0},"rotation_euler":{"x":0,"y":0,"z":30},"scale":{"x":1,"y":1,"z":1}},"world_transform":{"position":{"x":122,"y":43,"z":4},"rotation":{"x":0,"y":0,"z":0.2588190451025207,"w":0.9659258262890683},"scale":{"x":1,"y":1,"z":1}},"components":[]}
+```
+
+</details>
+
+<details>
+<summary>4. Disable it until the level is ready.</summary>
+
+```sh
+./cocos-mcp call set_node_property '{"node_uuid":"d6ar7efbNCwK6qpXw24k3l","property":"active","value":false}' --json
+```
+
+```text
+{"uuid":"d6ar7efbNCwK6qpXw24k3l","properties":{"active":false}}
+```
+
+```sh
+./cocos-mcp call describe_node '{"node_uuid":"d6ar7efbNCwK6qpXw24k3l"}' --json
+```
+
+```text
+{"uuid":"d6ar7efbNCwK6qpXw24k3l","name":"Checkpoint","active":false,"path":"/FixtureParent/Checkpoint","parent_uuid":"5db177e5-2cb1-5690-8010-fd1f6cfc962d","child_count":0,"active_in_hierarchy":false,"layer":1073741824,"local_transform":{"position":{"x":120,"y":40,"z":0},"rotation_euler":{"x":0,"y":0,"z":30},"scale":{"x":1,"y":1,"z":1}},"world_transform":{"position":{"x":122,"y":43,"z":4},"rotation":{"x":0,"y":0,"z":0.2588190451025207,"w":0.9659258262890683},"scale":{"x":1,"y":1,"z":1}},"components":[]}
+```
+
+</details>
+
+<details>
+<summary>5. Verify the checkpoint’s path, layout, and active state.</summary>
+
+```sh
+./cocos-mcp call describe_node '{"node_uuid":"d6ar7efbNCwK6qpXw24k3l"}' --json
+```
+
+```text
+{"uuid":"d6ar7efbNCwK6qpXw24k3l","name":"Checkpoint","active":false,"path":"/FixtureParent/Checkpoint","parent_uuid":"5db177e5-2cb1-5690-8010-fd1f6cfc962d","child_count":0,"active_in_hierarchy":false,"layer":1073741824,"local_transform":{"position":{"x":120,"y":40,"z":0},"rotation_euler":{"x":0,"y":0,"z":30},"scale":{"x":1,"y":1,"z":1}},"world_transform":{"position":{"x":122,"y":43,"z":4},"rotation":{"x":0,"y":0,"z":0.2588190451025207,"w":0.9659258262890683},"scale":{"x":1,"y":1,"z":1}},"components":[]}
+```
+
+</details>
 
 ## Captured Claude Code Bash calls
 
