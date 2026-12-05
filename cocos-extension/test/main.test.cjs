@@ -1,6 +1,12 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
+const { mkdtemp, realpath, rm } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+const { setTimeout: delay } = require('node:timers/promises');
+const { connection, discover } = require('./live-acceptance.cjs');
 const main = require('../dist/main');
+const { build_id: build } = require('../dist/build-id.json');
 
 test('uses defaults and rejects values outside the generated tool contract', () => {
     assert.deepEqual(main.validateArgs('get_scene_tree', {}), {
@@ -52,4 +58,116 @@ test('status returns during an unresponsive startup IPC without piling up probes
         resolve?.(false);
         delete global.Editor;
     }
+});
+
+async function fixture(t) {
+    const project = await realpath(await mkdtemp(join(tmpdir(), 'scene-readiness-')));
+    const calls = { readiness: 0, identities: 0, writes: 0 };
+    const creator = {
+        ready: async () => true,
+        identity: { scene_ready: true, scene_build_id: build, scene_uuid: 'scene' },
+    };
+    global.Editor = {
+        App: { version: '3.8.8' },
+        Project: { path: project },
+        Message: { async request(channel, command, argument) {
+            if (channel === 'asset-db' && command === 'query-assets') return [];
+            assert.equal(channel, 'scene');
+            switch (command) {
+                case 'query-is-ready':
+                    calls.readiness++;
+                    return creator.ready();
+                case 'execute-scene-script':
+                    if (argument.args[0] === 'identity') {
+                        calls.identities++;
+                        return { result: creator.identity };
+                    }
+                    assert.equal(argument.args[0], 'get_node_properties');
+                    return { result: { uuid: 'created', name: 'Child' } };
+                case 'create-node':
+                    calls.writes++;
+                    return 'created';
+                default:
+                    throw new Error('Unexpected Creator request ' + command);
+            }
+        } },
+    };
+    let client;
+    t.after(async () => {
+        client?.close();
+        await main.unload();
+        delete global.Editor;
+        await rm(project, { recursive: true, force: true });
+    });
+    await main.load();
+    client = await connection((await discover(project)).port);
+    await client.call('hello');
+    return { client, calls, creator };
+}
+
+function deferred() {
+    let resolve;
+    const promise = new Promise((done) => { resolve = done; });
+    return { promise, resolve };
+}
+
+test('a scene command waits for the real IPC after the quick status budget expires', async (t) => {
+    const { client, calls, creator } = await fixture(t);
+    const { promise: entered, resolve: onEnter } = deferred();
+    const { promise: ready, resolve: unblock } = deferred();
+    creator.ready = () => { onEnter(); return ready; };
+    let command;
+    try {
+        command = client.call('create_node', { name: 'Child' });
+        void command.catch(() => {});
+        await Promise.race([entered, command]);
+        const status = await main.methods.getStatus();
+        assert.equal(status.scene_ready, false);
+        assert.match(status.last_error, /IPC is still starting/);
+        assert.equal(calls.writes, 0);
+    } finally {
+        unblock(true);
+    }
+    assert.deepEqual(await command, { uuid: 'created', name: 'Child' });
+    assert.equal(calls.writes, 1);
+});
+
+test('scene dispatch waits on native false but rejects a wrong build or missing active scene', async (t) => {
+    const { client, calls, creator } = await fixture(t);
+    const { readiness } = calls;
+    creator.ready = async () => calls.readiness > readiness + 1;
+    assert.deepEqual(await client.call('create_node', { name: 'Child' }), { uuid: 'created', name: 'Child' });
+    assert.equal(calls.readiness, readiness + 2);
+    assert.equal(calls.writes, 1);
+
+    creator.identity.scene_build_id = 'wrong build';
+    await assert.rejects(client.call('create_node', { name: 'Child' }), { code: 'not_ready', message: /build/ });
+    creator.identity = { scene_ready: false, scene_build_id: build, scene_uuid: null };
+    await assert.rejects(client.call('create_node', { name: 'Child' }), { code: 'not_ready', message: /active scene/ });
+    assert.equal(calls.readiness, readiness + 4);
+    assert.equal(calls.writes, 1);
+
+    const { identities } = calls;
+    assert.deepEqual(await client.call('list_assets'), { assets: [], truncated: false });
+    assert.equal(calls.readiness, readiness + 4);
+    assert.equal(calls.identities, identities);
+});
+
+test('a disconnected command cannot dispatch a write when its readiness IPC later completes', async (t) => {
+    const { client, calls, creator } = await fixture(t);
+    const { promise: entered, resolve: onEnter } = deferred();
+    const { promise: ready, resolve: unblock } = deferred();
+    creator.ready = () => { onEnter(); return ready; };
+    const command = client.call('create_node', { name: 'Child' });
+    void command.catch(() => {});
+    await Promise.race([entered, command]);
+    client.close();
+    await assert.rejects(command, /connection closed/);
+    try {
+        assert.equal((await main.methods.getStatus()).state, 'Listen');
+    } finally {
+        unblock(true);
+    }
+    await delay(50);
+    assert.equal(calls.writes, 0);
 });

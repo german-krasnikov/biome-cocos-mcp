@@ -1,5 +1,6 @@
 /// <reference types="@cocos/creator-types/editor" />
 import { realpathSync } from 'node:fs';
+import { setTimeout as delay } from 'node:timers/promises';
 import { TOOL_SPECS, ToolName } from './generated/tool-specs';
 import { editorCommands, Args, Handler, SceneIdentity } from './editor-commands';
 import { Bridge, CommandError, isRecord } from './session';
@@ -38,21 +39,27 @@ async function scene(command: string, args: Args): Promise<unknown> {
     return reply.result;
 }
 
-type SceneProbe = { scene_build_id: string | null; scene_ready: boolean; error: string | null };
+type SceneProbe = { scene_build_id: string | null; scene_ready: boolean; error: string | null; initializing?: true };
 let activeProbe: Promise<SceneProbe> | undefined;
 
 async function queryScene(): Promise<SceneProbe> {
     try {
-        if (!await Editor.Message.request('scene', 'query-is-ready')) {
-            throw new CommandError('not_ready', 'Creator scene is not ready');
+        const ready = await Editor.Message.request('scene', 'query-is-ready');
+        if (ready !== true) {
+            return { scene_build_id: null, scene_ready: false, error: 'Creator scene is not ready',
+                ...(ready === false && { initializing: true }) };
         }
         const identity = await scene('identity', {}) as SceneIdentity;
+        if (typeof identity.scene_build_id !== 'string' || !identity.scene_build_id) {
+            throw new CommandError('not_ready', 'Creator scene script did not report a build');
+        }
         const matching = identity.scene_build_id === BUILD_ID;
+        const hasScene = identity.scene_ready === true && typeof identity.scene_uuid === 'string' && identity.scene_uuid !== '';
         return {
             scene_build_id: identity.scene_build_id,
-            scene_ready: identity.scene_ready && matching,
+            scene_ready: hasScene && matching,
             error: !matching ? 'Creator has different builds loaded for main and scene'
-                : identity.scene_ready ? null : 'Creator has no active scene',
+                : hasScene ? null : 'Creator has no active scene',
         };
     } catch (reason) {
         return {
@@ -62,12 +69,29 @@ async function queryScene(): Promise<SceneProbe> {
     }
 }
 
+function observeScene(): Promise<SceneProbe> {
+    return activeProbe ??= queryScene().finally(() => { activeProbe = undefined; });
+}
+
+async function requireScene(work?: WorkContext, allowEmpty = false): Promise<void> {
+    while (true) {
+        work?.assertActive();
+        const observed = await observeScene();
+        work?.assertActive();
+        if (observed.scene_ready || (allowEmpty && observed.scene_build_id === BUILD_ID)) return;
+        if (!work || !observed.initializing) {
+            throw new CommandError('not_ready', observed.error ?? 'Creator scene is not ready');
+        }
+        // Only wait on Creator's explicit initialization state. EditorWork bounds the command.
+        await delay(75);
+    }
+}
+
 async function probe() {
-    activeProbe ??= queryScene().finally(() => { activeProbe = undefined; });
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
         const { scene_build_id, scene_ready, error } = await Promise.race([
-            activeProbe,
+            observeScene(),
             new Promise<SceneProbe>((resolve) => {
                 timer = setTimeout(() => resolve({
                     scene_build_id: null, scene_ready: false, error: 'Creator scene IPC is still starting',
@@ -113,9 +137,7 @@ export function getHandlers(work?: WorkContext): Record<ToolName, Handler> {
             enabled: assertToolEnabled,
             run: (name, args) => dispatch(name, args, work),
             request: Editor.Message.request, scene, work,
-            requireReady: async () => {
-                if (!(await probe()).status.scene_ready) throw new CommandError('not_ready', 'Batch requires a matching, ready scene');
-            },
+            requireReady: () => requireScene(work),
             expectedBuild: BUILD_ID,
         }),
         get_capabilities: async () => ({
@@ -168,12 +190,8 @@ async function dispatch(command: string, given: Args, work?: WorkContext): Promi
     const args = validateArgs(command, given);
     if (command !== 'get_editor_status') {
         await assertToolEnabled(command);
-        const status = (await probe()).status;
-        if (TOOL_SPECS[command].needs_scene && !status.scene_ready) {
-            throw new CommandError('not_ready', 'Creator has no ready scene with the matching build');
-        }
-        if (status.scene_build_id && status.scene_build_id !== BUILD_ID) {
-            throw new CommandError('not_ready', 'Reload the extension to match the editor and scene builds');
+        if (TOOL_SPECS[command].needs_scene || command === 'open_scene') {
+            await requireScene(work, command === 'open_scene');
         }
     }
     try {
