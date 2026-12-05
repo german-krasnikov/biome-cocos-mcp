@@ -1,101 +1,108 @@
 # Biome Cocos MCP
 
-Use an MCP client to inspect and edit Cocos Creator scenes and assets, control editor preview, author media, and verify scene changes. The Python server speaks MCP over stdio and connects to the Creator extension over local TCP. The tested editor configuration is **Cocos Creator 3.8.8 on macOS (Apple Silicon)**.
+Inspect native Cocos Creator scenes and assets from a terminal or MCP client.
+Find nodes by UUID, make scene edits through Creator, control preview, and
+verify the result without leaving the editor. A Python stdio server talks to
+the Creator extension through a local TCP bridge.
 
-[Play or download the browser demos](https://german-krasnikov.github.io/biome-html/cocos/)
+## Quickstart
 
-The server requires `biome-editor-core`, which installs the shared `biome-mcp` runtime. CI uses the revisions from `server/uv.lock` for its source-based checks.
-
-## Build and install
-
-Use Python 3.11 or newer, `uv`, and Node.js with npm. Run these commands from this repository's root.
+Read the node tree from a disposable copy of the bundled `Main.scene`. The
+native workflow was verified with **Cocos Creator 3.8.8 on Apple Silicon macOS**.
+Run the commands from a checkout with Python 3.11+, Git, [uv](https://docs.astral.sh/uv/),
+and Node.js with npm. The Python lock fetches pinned Git dependencies
+([`biome-editor-core`](https://github.com/german-krasnikov/biome-game-engine-core-mcp)
+and [`biome-mcp`](https://github.com/german-krasnikov/biome-mcp)).
 
 ```sh
-uv sync --project server --locked
+uv sync --project server --locked --no-dev
+uv run --project server --locked --no-dev cocos-mcp describe get_scene_tree
+
 (cd cocos-extension && npm ci && npm run build)
-uv tool install --editable ./server
-cocos-mcp list
+RUN_DIR="$(mktemp -d)"
+PROJECT="$(node cocos-extension/scripts/prepare-fixture.cjs "$RUN_DIR/project")"
+printf '%s\n' "$PROJECT"
 ```
 
-The uv lock selects the tested Git revisions of biome-mcp 0.2.0 (FastMCP 4.2.6) and biome-editor-core. For code generation, place the pinned `biome-game-engine-core-mcp` and local `biome-dsl` checkouts alongside this repository. The catalog audit uses a sibling `biome-mcp` checkout at the locked revision.
-
-The last command lists engine tool names. If your shell cannot find the installed command, locate it with `uv tool dir --bin`. The locked project environment also provides `server/.venv/bin/cocos-mcp` on macOS.
-
-## Connect an existing Creator project
-
-1. Close the project in Creator. Set `PROJECT` to the absolute path of its root directory. For a first installation, copy the built extension into the project's `extensions` directory. [Creator extension installation guide](https://docs.cocos.com/creator/3.8/manual/en/editor/extension/install.html)
-
-   ```sh
-   PROJECT="/absolute/path/to/your-cocos-project"
-   mkdir -p "$PROJECT/extensions/biome-mcp"
-   cp -R cocos-extension/package.json cocos-extension/dist cocos-extension/static \
-     "$PROJECT/extensions/biome-mcp/"
-   ```
-
-   For a development setup, you can symlink the built extension directory into the project. Run this with `extensions/biome-mcp` absent.
-
-   ```sh
-   mkdir -p "$PROJECT/extensions"
-   ln -s "$PWD/cocos-extension" "$PROJECT/extensions/biome-mcp"
-   ```
-
-2. Open the project and a scene in Creator. If needed, enable `biome-mcp` in **Extension → Extension Manager**. Open **Extension → Biome MCP → Status**. **Listening** means the bridge is ready to accept a client. After a rebuild, refresh a copied installation and reload the extension in Extension Manager. [Creator Extension Manager](https://docs.cocos.com/creator/3.8/manual/en/editor/extension/extension-manager.html)
-3. Check discovery and the handshake with `COCOS_MCP_PROJECT_PATH="$PROJECT" cocos-mcp doctor`. A successful probe prints JSON with `state: "Up"`. With a scene open, look for `scene_ready: true`. The probe closes its connection when it exits.
-4. Add a stdio server to your MCP client. For clients that use an `mcpServers` JSON object, replace both absolute paths below.
-
-   ```json
-   {
-     "mcpServers": {
-       "cocos": {
-         "command": "/absolute/path/to/cocos-mcp",
-         "args": ["serve"],
-         "env": {
-           "COCOS_MCP_PROJECT_PATH": "/absolute/path/to/your-cocos-project"
-         }
-       }
-     }
-   }
-   ```
-
-The bridge listens on loopback and publishes its current endpoint under `temp/biome-mcp/` in the project. Use automatic discovery for normal operation. `COCOS_MCP_PORT` is an optional client-side override for a known editor port. The Status panel shows **Connected** while a handshaken client is attached. **Restart bridge** replaces the listener and discovery generation. A fresh client call can then discover and handshake with the new listener.
-
-## CLI and MCP profiles
-
-By default, `cocos-mcp serve` advertises four MCP tools. Search the catalog with `discover_tools`, inspect a signature with `tool_help`, and dispatch by effect with `read_game_tool` or `edit_game_tool`. Set the client's arguments to `["serve", "--profile", "full"]` to advertise the individual typed engine tools used by existing clients.
-
-Run `cocos-mcp skills` to list installed skills and `cocos-mcp skills cocos-batch` to read the batch guide offline. Both MCP profiles publish the guide as the native skill `skill://cocos-batch/SKILL.md`, the `batch_guide` prompt, and the `biome://skills/cocos-batch` resource.
+The `describe` command works without Creator. The fixture script prints the
+path of the copy and links the built extension into it. Add that folder in
+the Creator Dashboard, or use the macOS command below with your own app path.
 
 ```sh
-cocos-mcp list 3d
-cocos-mcp describe get_camera_3d
-cocos-mcp tree --depth 2 --limit 20 --ids
-cocos-mcp call get_editor_status '{}' --fields state --etag
-cocos-mcp call screenshot '{}' --image ./capture.png
+CREATOR_APP="/Applications/CocosCreator/Creator/3.8.8/CocosCreator.app"
+open -na "$CREATOR_APP" --args --project "$PROJECT"
 ```
 
-`list` and `describe` work offline. `tree` and `call` use the configured live project. Tree output defaults to bounded text with native IDs. For labels only, use `--no-ids` or `include_ids: false`. Use `--root`, `--depth`, and `--limit` to narrow the tree, `--summary` for counts, or `--json` for structured output.
+Open `assets/Main.scene` in the Creator Assets panel. If needed, enable
+`biome-mcp` in **Extension → Extension Manager**. In
+**Extension → Biome MCP → Status**, wait for **Listening** and **Scene ready**.
+Then run these in the same terminal.
 
-Use `tree --children --root ID --limit 50 --json` to page a wide branch. Pass the returned `next_cursor` to `--cursor` with the same root. If sibling membership or order changes, start again with an empty cursor. Use the scene UUID to page its top-level nodes.
+```sh
+export COCOS_MCP_PROJECT_PATH="$PROJECT"
+uv run --project server --locked --no-dev cocos-mcp doctor
+uv run --project server --locked --no-dev cocos-mcp tree --depth 2 --limit 20 --ids
+```
 
-Read calls can select top-level result keys with `--fields` or MCP's `fields`. Text row limits default to 50. To check for changes, repeat the same read and options with the returned ETag as `--if-none-match` or MCP's `if_none_match`. The bridge performs the read and returns a short `not_modified` result when the selected output matches. Call `execute_batch` for read-only batches or for atomic property batches of `rename_node` and `set_node_active`. Screenshots arrive as MCP image content. With the CLI, `--image` writes to a new file and stdout reports image metadata.
+Look for `"state": "Up"` and `"scene_ready": true` from the doctor. The tree
+shows native node names and IDs, including `FixtureParent`. Neither command
+edits the scene.
 
-## Tools
+## Use your own project
 
-The [generated tool catalog](docs/tools.md) describes 137 engine tools. The original catalogs cover 129 editor, scene, asset, and media operations. The 3D domain adds eight.
+With the project closed in Creator, copy the built extension into it. Run this
+from the repository root for a first install.
 
-Tools marked `scene_ready` require an active scene. Depth 0 returns just the root. The tree caps results at 1,000 nodes, including the root.
+```sh
+PROJECT="/absolute/path/to/your-cocos-project"
+mkdir -p "$PROJECT/extensions/biome-mcp"
+cp -R cocos-extension/package.json cocos-extension/dist cocos-extension/static \
+  "$PROJECT/extensions/biome-mcp/"
+```
 
-The 3D tools work with native Creator nodes identified by UUID and their `Camera`, light, and `MeshRenderer` components. Primitive creation uses a built-in mesh, with an optional project material asset for a custom color. Use Creator's `save_scene` and `open_scene` tools to persist and reopen native `.scene` assets. Bounds are axis-aligned. Projection and triangle picking use bottom-left-origin render target pixels and an enabled camera with a render target. The [3D verification fixture](docs/verification.md#native-3d-fixture) shows how to launch the Observatory scene.
+Reopen the project and check the status panel and doctor as above. If you rebuild
+the extension, refresh the copied files and reload it in
+[Creator’s Extension Manager](https://docs.cocos.com/creator/3.8/manual/en/editor/extension/extension-manager.html).
 
-The editor applies project security levels, presets, and per-tool overrides at call time. Use `is_mcp_tool_enabled` to check availability. The MCP schema stays stable when these settings change or when the bridge reconnects.
+## Connect an MCP client
 
-The Cocos implementation has the following limits.
+Use the executable from the locked environment. For clients that use
+`mcpServers` JSON, set both absolute paths.
 
-- Timeline editing covers editable native `AnimationClip` assets with numeric and `Vec3` tracks. Signal tools work with serialized Cocos UI event bindings.
-- `run_tests` runs named scene assertions in the editor and retains a bounded history for the current editor process.
-- File tools are confined to ordinary paths under `db://assets`. Text writes are limited to `.json`, `.txt`, `.csv`, and `.tsv`. Copy, move, and delete operate on individual registered asset files.
-- `validate_references` reports incomplete coverage on a dirty scene, where it can inspect live properties. Save the scene to include serialized asset references in the check.
+```json
+{
+  "mcpServers": {
+    "cocos": {
+      "command": "/absolute/path/to/biome-cocos-mcp/server/.venv/bin/cocos-mcp",
+      "args": ["serve"],
+      "env": {
+        "COCOS_MCP_PROJECT_PATH": "/absolute/path/to/your-cocos-project"
+      }
+    }
+  }
+}
+```
 
-Run writes serially and pause manual scene changes while each write is in flight. Creator's scene checks and edit commands are separate operations, so changing scenes or editing through the GUI during a write can race with the tool. After `unknown_outcome` or a lost response during a write, reconnect and inspect the active scene or saved asset before deciding whether to retry. If Creator reports `editor_busy`, wait for the in-flight operation to settle. If the editor stays stalled, check its state and use **Restart bridge** once you have reconciled any pending edits.
+The default profile exposes four discovery, help, read, and edit tools. Search
+with `discover_tools` and inspect a signature with `tool_help`. Use
+`["serve", "--profile", "full"]` to expose individual tool schemas.
 
-See the verification guide for core contract coverage, the disposable fixture, and commands for native Creator and MCP stdio acceptance. [Verification guide](docs/verification.md)
+The editor publishes its loopback endpoint under `temp/biome-mcp/` in the
+project. Use discovery unless you need to supply a known port through
+`COCOS_MCP_PORT`. Creator applies project access settings when each tool runs.
+Keep manual edits and MCP writes serial. After a lost write response, inspect
+the current scene or asset before retrying.
+
+## Demos and reference
+
+[Play or download the Cocos browser demos](https://german-krasnikov.github.io/biome-html/cocos/).
+These standalone HTML demos do not require Creator or use the editor bridge.
+The [disposable Creator fixtures](docs/verification.md#native-creator-and-mcp-stdio)
+are the examples for testing MCP against a native scene.
+
+- [Creator workflows](docs/creator-workflows.md) — CLI, profiles, compact reads,
+  batching, and editor limits.
+- [Generated tool catalog](docs/tools.md) — scene, asset, preview, media, and
+  native 3D tools.
+- [Verification guide](docs/verification.md) — tests, native acceptance, and DSL
+  development setup.

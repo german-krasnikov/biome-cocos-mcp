@@ -19,7 +19,7 @@ The Python coverage test checks the installed core exports for missing or duplic
 
 ## Build, unit tests, and DSL
 
-Run from the repository root with the sibling repositories from [setup](../README.md#build-and-install) available. For the DSL check, use the revisions declared in `dsl/biome.project`. Put `biome-dsl` alongside this repository, or set `BIOME_DSL_ROOT` to the pinned checkout and use that path in the first command. Build its TypeScript workspace before invoking the generator.
+Run from the repository root. The [runtime quickstart](../README.md#quickstart) needs no sibling checkouts. For DSL regeneration, use the revisions declared in `dsl/biome.project`: place the pinned `biome-game-engine-core-mcp` and `biome-dsl` checkouts alongside this repository. Access to the private `biome-dsl` repository is needed for this lane. If using `BIOME_DSL_ROOT` to point to a different directory, use that same checkout in the first command. Build its TypeScript workspace before invoking the generator. The compact output audit below uses a sibling `biome-mcp` checkout at the commit in `server/uv.lock`.
 
 ```sh
 (cd ../biome-dsl/implementations/typescript && npm ci && npm run build)
