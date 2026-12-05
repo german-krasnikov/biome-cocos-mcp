@@ -6,7 +6,7 @@ Follow the [README setup](../README.md#quickstart), open `assets/Main.scene` fro
 
 ## Claude Code via Bash
 
-![Claude Code-style workflow replay](assets/cli-claude-code.svg)
+![Claude Code-style workflow replay](assets/claude-code-terminal.svg)
 
 Illustrated from an actual Claude Code session. The prompts are verbatim and the replies summarize verified CLI results.
 
