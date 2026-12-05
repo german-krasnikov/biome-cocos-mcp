@@ -18,10 +18,12 @@ A system-shell walkthrough. The installed CLI has no built-in interactive prompt
 
 ## Quickstart
 
+Use the installed `cbiome` command. The original `cocos-mcp` launcher remains available.
+
 With the bundled `Main.scene` open in Creator and the project selected (see setup below), read two levels of nodes.
 
 ```sh
-server/.venv/bin/cocos-mcp tree --depth 2 --limit 20 --no-ids
+server/.venv/bin/cbiome tree --depth 2 --limit 20 --no-ids
 ```
 
 ```text
@@ -68,7 +70,7 @@ In the same terminal, select the disposable project before running the tree comm
 export COCOS_MCP_PROJECT_PATH="$PROJECT"
 ```
 
-If the CLI cannot connect, run `server/.venv/bin/cocos-mcp doctor` and check for
+If the CLI cannot connect, run `server/.venv/bin/cbiome doctor` and check for
 `"state": "Up"` and `"scene_ready": true`.
 
 </details>
@@ -100,7 +102,7 @@ Use the executable from the locked environment. For clients that use
 {
   "mcpServers": {
     "cocos": {
-      "command": "/absolute/path/to/biome-cocos-mcp/server/.venv/bin/cocos-mcp",
+      "command": "/absolute/path/to/biome-cocos-mcp/server/.venv/bin/cbiome",
       "args": ["serve"],
       "env": {
         "COCOS_MCP_PROJECT_PATH": "/absolute/path/to/your-cocos-project"
