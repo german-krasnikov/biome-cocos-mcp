@@ -16,6 +16,7 @@ theme:
 nav:
   - Home: index.md
   - Get started: getting-started.md
+  - Verified CLI examples: cli-examples.md
   - Creator workflows: creator-workflows.md
   - Browser acceptance: browser-acceptance.md
   - Tool catalog: tools.md
