@@ -1,8 +1,12 @@
 # Biome Cocos MCP
 
-Read native Cocos Creator scenes and assets from the terminal. The quickstart
-uses the bundled scene to find nodes without editing the project. The Python
-CLI talks to the Creator extension through a local TCP bridge.
+Read native Cocos Creator scenes and assets from the terminal.
+
+![Animated terminal replay of five verified tasks](docs/assets/cli-terminal.svg)
+
+![Illustrative Claude Desktop-style replay](docs/assets/cli-claude.svg)
+
+Illustrative conversation using captured MCP tool results, not a screenshot or a recorded Claude conversation.
 
 [Published documentation](https://german-krasnikov.github.io/biome-cocos-mcp/)
 
@@ -62,16 +66,6 @@ If the CLI cannot connect, run `server/.venv/bin/cocos-mcp doctor` and check for
 `"state": "Up"` and `"scene_ready": true`.
 
 </details>
-
-### Terminal replay
-
-![Animated terminal replay of five verified tasks](docs/assets/cli-terminal.svg)
-
-### Claude Desktop-style replay
-
-Illustrative conversation using captured MCP tool results, not a screenshot or a recorded Claude conversation.
-
-![Illustrative Claude Desktop-style replay](docs/assets/cli-claude.svg)
 
 [Five tasks with copyable commands and actual output](docs/cli-examples.md)
 
