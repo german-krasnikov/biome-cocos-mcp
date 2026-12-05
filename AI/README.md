@@ -1,5 +1,7 @@
 # Cocos contributor guide
 
+Use `server/.venv/bin/cbiome` after setup. It runs the same CLI as `cocos-mcp`.
+
 The [Python CLI and MCP stdio server](../server/src/cocos_mcp) call the [Creator extension](../cocos-extension/src) over loopback. Creator owns the live scene and asset database. Use a disposable project when testing writes.
 
 Start tool changes in the [DSL definitions](../dsl), not generated bindings or the generated catalog. The [manifest](../dsl/biome.project) pins the compiler and shared constructs. The [verification guide](../docs/verification.md) explains the sibling checkouts and generation check.

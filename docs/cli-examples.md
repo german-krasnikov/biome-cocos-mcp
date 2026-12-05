@@ -1,5 +1,7 @@
 # Cocos Creator CLI examples
 
+The terminal replay uses the installed `cbiome` launcher. Captured transcripts retain the original `cocos-mcp` spelling. Both names invoke the same CLI.
+
 Follow the [README setup](../README.md#quickstart), open `assets/Main.scene` from the disposable fixture, and export `COCOS_MCP_PROJECT_PATH`. The output below came from Cocos Creator 3.8.8. The UUIDs are for this fixture. Use the UUIDs returned by your own project when running an instance-specific command.
 
 ## Claude Code via Bash
