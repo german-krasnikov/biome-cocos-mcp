@@ -6,7 +6,7 @@ import { editorCommands, Args, Handler, SceneIdentity } from './editor-commands'
 import { Bridge, CommandError, isRecord } from './session';
 import { EditorWork, WorkContext } from './editor-work';
 
-import { mediaCommands } from './media-commands';
+import { isBuiltinEffect, mediaCommands } from './media-commands';
 import { sceneExtraEditorCommands } from './scene-extra-editor';
 import { editorExtraCommands } from './editor-extra';
 import { bindActivePort, configuredPort, assertToolEnabled } from './editor-extra-settings';
@@ -40,11 +40,15 @@ async function scene(command: string, args: Args): Promise<unknown> {
 }
 
 type SceneProbe = { scene_build_id: string | null; scene_ready: boolean; error: string | null; initializing?: true };
-let activeProbe: Promise<SceneProbe> | undefined;
+type SceneProbeJob = { result: Promise<SceneProbe>; abandon(): void };
+let activeProbe: SceneProbeJob | undefined;
 
-async function queryScene(): Promise<SceneProbe> {
+async function queryScene(signal: AbortSignal): Promise<SceneProbe> {
     try {
         const ready = await Editor.Message.request('scene', 'query-is-ready');
+        if (signal.aborted) {
+            return { scene_build_id: null, scene_ready: false, error: 'Creator readiness probe was abandoned' };
+        }
         if (ready !== true) {
             return { scene_build_id: null, scene_ready: false, error: 'Creator scene is not ready',
                 ...(ready === false && { initializing: true }) };
@@ -69,21 +73,31 @@ async function queryScene(): Promise<SceneProbe> {
     }
 }
 
-function observeScene(): Promise<SceneProbe> {
-    return activeProbe ??= queryScene().finally(() => { activeProbe = undefined; });
+function observeScene(): SceneProbeJob {
+    if (activeProbe) return activeProbe;
+    const controller = new AbortController();
+    const retire = () => {
+        if (activeProbe === job) activeProbe = undefined;
+    };
+    const job = {
+        result: queryScene(controller.signal).finally(retire),
+        abandon: () => { controller.abort(); retire(); },
+    };
+    return activeProbe = job;
 }
 
 async function requireScene(work?: WorkContext, allowEmpty = false): Promise<void> {
     while (true) {
         work?.assertActive();
-        const observed = await observeScene();
+        const probe = observeScene();
+        const observed = await (work ? work.waitForProbe(probe.result, probe.abandon) : probe.result);
         work?.assertActive();
         if (observed.scene_ready || (allowEmpty && observed.scene_build_id === BUILD_ID)) return;
         if (!work || !observed.initializing) {
             throw new CommandError('not_ready', observed.error ?? 'Creator scene is not ready');
         }
         // Only wait on Creator's explicit initialization state. EditorWork bounds the command.
-        await delay(75);
+        await (work ? work.waitForProbe(delay(75)) : delay(75));
     }
 }
 
@@ -91,7 +105,7 @@ async function probe() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
         const { scene_build_id, scene_ready, error } = await Promise.race([
-            observeScene(),
+            observeScene().result,
             new Promise<SceneProbe>((resolve) => {
                 timer = setTimeout(() => resolve({
                     scene_build_id: null, scene_ready: false, error: 'Creator scene IPC is still starting',
@@ -190,7 +204,8 @@ async function dispatch(command: string, given: Args, work?: WorkContext): Promi
     const args = validateArgs(command, given);
     if (command !== 'get_editor_status') {
         await assertToolEnabled(command);
-        if (TOOL_SPECS[command].needs_scene || command === 'open_scene') {
+        if (TOOL_SPECS[command].needs_scene || command === 'open_scene' ||
+            (command === 'create_material' && isBuiltinEffect(args.shader))) {
             await requireScene(work, command === 'open_scene');
         }
     }
@@ -221,6 +236,7 @@ export async function load(): Promise<void> {
 }
 
 export async function unload(): Promise<void> {
+    activeProbe?.abandon();
     const previous = bridge;
     bridge = undefined;
     stopEditorExtra();
@@ -231,6 +247,9 @@ export const methods = {
     openStatus: () => Editor.Panel.open(EXTENSION),
     getStatus,
     async restartBridge() {
+        // Probes are shared within a bridge generation. A fresh listener must not
+        // inherit an unresponsive diagnostic read from the previous generation.
+        activeProbe?.abandon();
         if (!bridge) {
             await load();
         } else {

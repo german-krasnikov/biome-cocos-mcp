@@ -3,6 +3,7 @@ import type { AssetInfo } from '@cocos/creator-types/editor/packages/asset-db/@t
 import type { IProperty } from '@cocos/creator-types/editor/packages/scene/@types/public';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { isAbsolute, join, relative, sep } from 'node:path';
+import { performance } from 'node:perf_hooks';
 import { setTimeout as wait } from 'node:timers/promises';
 import { CommandError } from './command-error';
 import type { Args, SceneIdentity, SceneRequest } from './editor-commands';
@@ -125,25 +126,45 @@ export function mediaSupport(request: Request, scene: SceneRequest, work?: WorkC
     }
 
     async function confirmImport(expected: Pick<AssetInfo, 'url' | 'uuid' | 'type'>, written = false) {
-        const deadline = Date.now() + 2000;
+        const budget = 2000;
+        const deadline = performance.now() + budget;
         const failure = written ? 'unknown_outcome' : 'editor_error';
-        do {
-            work?.assertActive();
-            const info = await request('asset-db', 'query-asset-info', expected.uuid).catch((error: unknown) => {
+        const expired = () => new CommandError(
+            written ? 'unknown_outcome' : 'not_ready', 'Creator has not finished importing the animation clip',
+        );
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        let finished = false;
+        const verify = async () => {
+            while (!finished && performance.now() < deadline) {
                 work?.assertActive();
-                if (!written || (error instanceof Error && error.name === 'AbortError') ||
-                    (error instanceof CommandError && error.code === 'editor_timeout')) throw error;
-                throw new CommandError('unknown_outcome', 'Creator did not confirm the animation import');
-            });
-            if (info) {
-                if (info.uuid !== expected.uuid || info.url !== expected.url || info.type !== expected.type || info.invalid) {
-                    throw new CommandError(failure, 'Creator returned an invalid animation import');
+                const info = await request('asset-db', 'query-asset-info', expected.uuid).catch((error: unknown) => {
+                    work?.assertActive();
+                    if (!written || (error instanceof Error && error.name === 'AbortError') ||
+                        (error instanceof CommandError && error.code === 'editor_timeout')) throw error;
+                    throw new CommandError('unknown_outcome', 'Creator did not confirm the animation import');
+                });
+                work?.assertActive();
+                if (finished || performance.now() >= deadline) break;
+                if (info) {
+                    if (info.uuid !== expected.uuid || info.url !== expected.url || info.type !== expected.type || info.invalid ||
+                        (info.imported != null && typeof info.imported !== 'boolean')) {
+                        throw new CommandError(failure, 'Creator returned an invalid animation import');
+                    }
+                    if (info.imported === true) return;
                 }
-                if (info.imported) return;
+                await wait(50);
             }
-            await wait(50);
-        } while (Date.now() < deadline);
-        throw new CommandError(written ? 'unknown_outcome' : 'not_ready', 'Creator has not finished importing the animation clip');
+            throw expired();
+        };
+        try {
+            await Promise.race([
+                verify(),
+                new Promise<never>((_, reject) => { timer = setTimeout(() => reject(expired()), budget); }),
+            ]);
+        } finally {
+            finished = true;
+            clearTimeout(timer);
+        }
     }
 
     async function read(info: AssetInfo): Promise<unknown> {

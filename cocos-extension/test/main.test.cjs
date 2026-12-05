@@ -62,7 +62,7 @@ test('status returns during an unresponsive startup IPC without piling up probes
 
 async function fixture(t) {
     const project = await realpath(await mkdtemp(join(tmpdir(), 'scene-readiness-')));
-    const calls = { readiness: 0, identities: 0, writes: 0 };
+    const calls = { readiness: 0, identities: 0, writes: 0, materialWrites: 0, effectLookups: 0 };
     const creator = {
         ready: async () => true,
         identity: { scene_ready: true, scene_build_id: build, scene_uuid: 'scene' },
@@ -71,7 +71,15 @@ async function fixture(t) {
         App: { version: '3.8.8' },
         Project: { path: project },
         Message: { async request(channel, command, argument) {
-            if (channel === 'asset-db' && command === 'query-assets') return [];
+            if (channel === 'asset-db') {
+                if (command === 'query-assets') return [];
+                if (command === 'query-asset-info') return argument === 'db://assets/Project.effect'
+                    ? { uuid: 'local-effect', url: argument, type: 'cc.EffectAsset' } : null;
+                if (command === 'create-asset') {
+                    calls.materialWrites++;
+                    return { uuid: 'material', url: argument, type: 'cc.Material' };
+                }
+            }
             assert.equal(channel, 'scene');
             switch (command) {
                 case 'query-is-ready':
@@ -81,6 +89,10 @@ async function fixture(t) {
                     if (argument.args[0] === 'identity') {
                         calls.identities++;
                         return { result: creator.identity };
+                    }
+                    if (argument.args[0] === 'media:effect') {
+                        calls.effectLookups++;
+                        return { result: { uuid: 'builtin' } };
                     }
                     assert.equal(argument.args[0], 'get_node_properties');
                     return { result: { uuid: 'created', name: 'Child' } };
@@ -102,7 +114,7 @@ async function fixture(t) {
     await main.load();
     client = await connection((await discover(project)).port);
     await client.call('hello');
-    return { client, calls, creator };
+    return { client, calls, creator, project };
 }
 
 function deferred() {
@@ -170,4 +182,70 @@ test('a disconnected command cannot dispatch a write when its readiness IPC late
     }
     await delay(50);
     assert.equal(calls.writes, 0);
+});
+
+test('only built-in effect material creation requires the matching scene build', async (t) => {
+    const { client, calls, creator } = await fixture(t);
+    const args = { path: 'db://assets/Probe.mtl', shader: 'builtin-standard' };
+    creator.identity.scene_build_id = 'stale-build';
+    await assert.rejects(client.call('create_material', args), { code: 'not_ready', message: /build/ });
+    assert.equal(calls.effectLookups, 0);
+    assert.equal(calls.materialWrites, 0);
+
+    const probes = calls.readiness;
+    assert.equal((await client.call('create_material', {
+        ...args, shader: 'db://assets/Project.effect',
+    })).type, 'cc.Material');
+    assert.equal(calls.readiness, probes);
+    assert.equal(calls.materialWrites, 1);
+
+    creator.identity.scene_build_id = build;
+    assert.equal((await client.call('create_material', args)).type, 'cc.Material');
+    assert.equal(calls.effectLookups, 1);
+    assert.equal(calls.materialWrites, 2);
+});
+
+test('a timed-out scene readiness probe releases editor work and cannot dispatch later', async (t) => {
+    const { client, calls, creator, project } = await fixture(t);
+    const realSetTimeout = global.setTimeout;
+    t.mock.method(global, 'setTimeout', (callback, ms, ...args) =>
+        realSetTimeout(callback, ms === 20_000 ? 100 : ms, ...args));
+    const { promise: pending, resolve } = deferred();
+    creator.ready = () => pending;
+    await assert.rejects(client.call('create_node', { name: 'Never' }), { code: 'editor_timeout' });
+    assert.equal(calls.writes, 0);
+    assert.deepEqual(await client.call('list_assets'), { assets: [], truncated: false });
+
+    creator.ready = async () => true;
+    await main.methods.restartBridge();
+    const fresh = await connection((await discover(project)).port);
+    t.after(() => fresh.close());
+    assert.equal((await fresh.call('hello')).scene_ready, true);
+    assert.equal((await fresh.call('create_node', { name: 'Child' })).uuid, 'created');
+    resolve(true);
+    await delay(50);
+    assert.equal(calls.writes, 1);
+});
+
+test('restart retires a stalled diagnostic probe before the new bridge handshakes', async (t) => {
+    const { client, calls, creator, project } = await fixture(t);
+    const realSetTimeout = global.setTimeout;
+    t.mock.method(global, 'setTimeout', (callback, ms, ...args) =>
+        realSetTimeout(callback, ms === 1500 ? 100 : ms, ...args));
+    const { promise: pending, resolve } = deferred();
+    t.after(() => resolve(true));
+    creator.ready = () => pending;
+    const diagnostic = await main.methods.getStatus();
+    assert.equal(diagnostic.scene_ready, false);
+    assert.match(diagnostic.last_error, /IPC is still starting/);
+    const before = calls.readiness;
+    creator.ready = async () => true;
+    const restarted = await main.methods.restartBridge();
+    assert.equal(restarted.scene_ready, true);
+    assert.equal(calls.readiness, before + 1);
+
+    client.close();
+    const fresh = await connection((await discover(project)).port);
+    t.after(() => fresh.close());
+    assert.equal((await fresh.call('hello')).scene_ready, true);
 });

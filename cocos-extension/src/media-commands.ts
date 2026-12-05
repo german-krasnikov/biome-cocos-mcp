@@ -9,6 +9,10 @@ import { assetUrl, dictionary, invalid, mediaSupport, record, scalar, token, vec
 import type { ComponentRef, Request } from './media-support';
 import { clipDocument, emptyClip, timelineEditor } from './media-timeline';
 
+export function isBuiltinEffect(shader: unknown): shader is string {
+    return typeof shader === 'string' && /^builtin-[a-z0-9-]+$/.test(shader);
+}
+
 const MATERIAL = 'cc.Material';
 const CLIP = 'cc.AnimationClip';
 const AXES = ['x', 'y', 'z', 'w'];
@@ -209,7 +213,7 @@ export function mediaCommands(request: Request, scene: SceneRequest, work?: Work
         },
         async create_material({ path, shader }: Args) {
             const url = assetUrl(path, '.mtl');
-            const effect = typeof shader === 'string' && /^builtin-[a-z0-9-]+$/.test(shader)
+            const effect = isBuiltinEffect(shader)
                 ? await sdk.engine('effect', { name: shader }) as { uuid: string }
                 : await sdk.asset(shader, 'cc.EffectAsset');
             return sdk.create(url, MATERIAL, {

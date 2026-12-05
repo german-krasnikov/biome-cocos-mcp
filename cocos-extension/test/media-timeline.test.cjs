@@ -69,3 +69,29 @@ test('requires save confirmation of the original asset and preserves uncertain w
     const abandoned = mediaSupport(async () => { throw cancelled; });
     await assert.rejects(abandoned.confirmImport(expected, true), error => error === cancelled);
 });
+
+test('does not accept truthy strings as an asset import confirmation', async () => {
+    const expected = { url: 'db://assets/Motion.anim', uuid: 'clip', type: 'cc.AnimationClip' };
+    const invalid = mediaSupport(async () => ({ ...expected, imported: 'false' }));
+    await assert.rejects(invalid.confirmImport(expected, true), { code: 'unknown_outcome' });
+    await assert.rejects(invalid.confirmImport(expected), { code: 'editor_error' });
+});
+
+test('the import confirmation deadline covers a single stalled Asset DB request', { timeout: 5000 }, async () => {
+    const expected = { url: 'db://assets/Motion.anim', uuid: 'clip', type: 'cc.AnimationClip' };
+    let resolve;
+    const pending = new Promise((done) => { resolve = done; });
+    const bridge = mediaSupport(() => pending);
+    // The Asset DB may hang forever. Settle this test separately to avoid stranding a RED run,
+    // and require both callers to observe the operation deadline before the IPC returns.
+    const late = setTimeout(() => resolve({ ...expected, imported: true }), 3500);
+    try {
+        await Promise.all([
+            assert.rejects(bridge.confirmImport(expected, true), { code: 'unknown_outcome' }),
+            assert.rejects(bridge.confirmImport(expected), { code: 'not_ready' }),
+        ]);
+    } finally {
+        clearTimeout(late);
+        resolve({ ...expected, imported: true });
+    }
+});
