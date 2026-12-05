@@ -8,6 +8,24 @@ CLI talks to the Creator extension through a local TCP bridge.
 
 ## Quickstart
 
+With the bundled `Main.scene` open in Creator and the project selected (see setup below), read two levels of nodes.
+
+```sh
+server/.venv/bin/cocos-mcp tree --depth 2 --limit 20 --no-ids
+```
+
+```text
+Main
+  FixtureParent
+    Twin
+  Twin
+```
+
+This is a read-only command. The two `Twin` nodes have different paths.
+
+<details>
+<summary>Setup and prerequisites</summary>
+
 Read the node tree from a disposable copy of the bundled `Main.scene`. The
 native workflow was verified with **Cocos Creator 3.8.8 on Apple Silicon macOS**.
 Run the commands from a checkout with Python 3.11+, Git, [uv](https://docs.astral.sh/uv/),
@@ -24,8 +42,7 @@ printf '%s\n' "$PROJECT"
 ```
 
 The fixture script prints the path of the copy and links the built extension
-into it. Add that folder in
-the Creator Dashboard, or use the macOS command below with your own app path.
+into it. Add that folder in the Creator Dashboard, or use the macOS command below with your own app path.
 
 ```sh
 CREATOR_APP="/Applications/CocosCreator/Creator/3.8.8/CocosCreator.app"
@@ -35,23 +52,16 @@ open -na "$CREATOR_APP" --args --project "$PROJECT"
 Open `assets/Main.scene` in the Creator Assets panel. If needed, enable
 `biome-mcp` in **Extension → Extension Manager**. In
 **Extension → Biome MCP → Status**, wait for **Listening** and **Scene ready**.
-Then run these in the same terminal.
+In the same terminal, select the disposable project before running the tree command above.
 
 ```sh
 export COCOS_MCP_PROJECT_PATH="$PROJECT"
-server/.venv/bin/cocos-mcp tree --depth 2 --limit 20 --no-ids
 ```
 
-```text
-Main
-  FixtureParent
-    Twin
-  Twin
-```
-
-This read does not edit the scene. The two `Twin` nodes have different paths.
 If the CLI cannot connect, run `server/.venv/bin/cocos-mcp doctor` and check for
 `"state": "Up"` and `"scene_ready": true`.
+
+</details>
 
 <details>
 <summary>Watch five CLI tasks in the terminal</summary>
