@@ -3,6 +3,7 @@ import type { AssetInfo } from '@cocos/creator-types/editor/packages/asset-db/@t
 import type { IProperty } from '@cocos/creator-types/editor/packages/scene/@types/public';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { isAbsolute, join, relative, sep } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 import { CommandError } from './command-error';
 import type { Args, SceneIdentity, SceneRequest } from './editor-commands';
 import type { WorkContext } from './editor-work';
@@ -123,6 +124,28 @@ export function mediaSupport(request: Request, scene: SceneRequest, work?: WorkC
         return info;
     }
 
+    async function confirmImport(expected: Pick<AssetInfo, 'url' | 'uuid' | 'type'>, written = false) {
+        const deadline = Date.now() + 2000;
+        const failure = written ? 'unknown_outcome' : 'editor_error';
+        do {
+            work?.assertActive();
+            const info = await request('asset-db', 'query-asset-info', expected.uuid).catch((error: unknown) => {
+                work?.assertActive();
+                if (!written || (error instanceof Error && error.name === 'AbortError') ||
+                    (error instanceof CommandError && error.code === 'editor_timeout')) throw error;
+                throw new CommandError('unknown_outcome', 'Creator did not confirm the animation import');
+            });
+            if (info) {
+                if (info.uuid !== expected.uuid || info.url !== expected.url || info.type !== expected.type || info.invalid) {
+                    throw new CommandError(failure, 'Creator returned an invalid animation import');
+                }
+                if (info.imported) return;
+            }
+            await wait(50);
+        } while (Date.now() < deadline);
+        throw new CommandError(written ? 'unknown_outcome' : 'not_ready', 'Creator has not finished importing the animation clip');
+    }
+
     async function read(info: AssetInfo): Promise<unknown> {
         const [root, file] = await Promise.all([realpath(join(Editor.Project.path, 'assets')), realpath(info.file)]);
         const rel = relative(root, file);
@@ -151,8 +174,10 @@ export function mediaSupport(request: Request, scene: SceneRequest, work?: WorkC
         if (Buffer.byteLength(data) > MAX_DOCUMENT) invalid('The resulting asset exceeds the supported size');
         work?.beforeWrite();
         const updated = await request('asset-db', 'save-asset', info.url, data);
-        if (!updated || updated.uuid !== info.uuid) throw new CommandError('unknown_outcome', 'Creator did not confirm the asset update');
-        return assetDTO(updated);
+        if (!updated || updated.uuid !== info.uuid || updated.url !== info.url || updated.type !== info.type) {
+            throw new CommandError('unknown_outcome', 'Creator did not confirm the asset update');
+        }
+        return assetDTO(info);
     }
 
     async function engine(command: string, args: Args, writable = false) {
@@ -160,7 +185,7 @@ export function mediaSupport(request: Request, scene: SceneRequest, work?: WorkC
         return scene('media:' + command, args);
     }
 
-    return { request, locate, component, property, set, asset, read, create, save, engine, assertScene, work };
+    return { request, locate, component, property, set, asset, confirmImport, read, create, save, engine, assertScene, work };
 }
 
 export type MediaSupport = ReturnType<typeof mediaSupport>;

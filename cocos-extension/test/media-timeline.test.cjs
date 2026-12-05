@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { emptyClip, timelineEditor } = require('../dist/media-timeline');
+const { mediaSupport } = require('../dist/media-support');
 
 test('authors and round-trips native track references and sorted keyframes', () => {
     const document = emptyClip('Motion');
@@ -34,4 +35,37 @@ test('rejects duplicate bindings, malformed values and legacy curve edits', () =
     assert.throws(() => timeline.set(track.id, 0, { x: 1, z: 3 }), { code: 'invalid_argument' });
     document[0].curveDatas = { source: 'legacy' };
     assert.throws(() => timeline.remove(track.id), { code: 'invalid_argument' });
+});
+
+test('waits for the exact Creator clip import and rejects invalid import records', async () => {
+    const expected = { url: 'db://assets/Motion.anim', uuid: 'bdd85879-ceaf-4a05-92ff-8d0d5f48ceb0', type: 'cc.AnimationClip' };
+    const found = [null, { ...expected, imported: false }, { ...expected, imported: true }];
+    const bridge = mediaSupport(async (...args) => {
+        assert.deepEqual(args, ['asset-db', 'query-asset-info', expected.uuid]);
+        assert(found.length > 0);
+        return found.shift();
+    });
+    await bridge.confirmImport(expected);
+    assert.deepEqual(found, []);
+    for (const mismatch of [{ type: 'cc.Material' }, { uuid: 'another' }, { invalid: true }]) {
+        const invalid = mediaSupport(async () => ({ ...expected, imported: true, ...mismatch }));
+        await assert.rejects(invalid.confirmImport(expected, true), { code: 'unknown_outcome' });
+        await assert.rejects(invalid.confirmImport(expected), { code: 'editor_error' });
+    }
+});
+
+test('requires save confirmation of the original asset and preserves uncertain write outcomes', async () => {
+    const expected = { url: 'db://assets/Motion.anim', uuid: 'bdd85879-ceaf-4a05-92ff-8d0d5f48ceb0', type: 'cc.AnimationClip' };
+    for (const mismatch of [{ url: 'db://assets/Other.anim' }, { type: 'cc.Material' }, { uuid: 'another' }]) {
+        const sdk = mediaSupport(async () => ({ ...expected, ...mismatch }));
+        await assert.rejects(sdk.save(expected, {}), { code: 'unknown_outcome' });
+    }
+    const ipcFailure = new Error('Asset DB disconnected');
+    const failed = mediaSupport(async () => { throw ipcFailure; });
+    await assert.rejects(failed.confirmImport(expected, true), { code: 'unknown_outcome' });
+    await assert.rejects(failed.confirmImport(expected), error => error === ipcFailure);
+    const cancelled = new Error('Cancelled', { cause: ipcFailure });
+    cancelled.name = 'AbortError';
+    const abandoned = mediaSupport(async () => { throw cancelled; });
+    await assert.rejects(abandoned.confirmImport(expected, true), error => error === cancelled);
 });

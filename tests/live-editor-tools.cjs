@@ -71,7 +71,7 @@ module.exports = async function verifyEditorTools(call) {
         await call('refresh_assets', { path: dir });
         await call('delete_asset', { path: moved });
         await call('delete_asset', { path: first });
-        const sync = await call('sync_cocos');
+        const sync = await call('sync_compilation');
         assert.equal(sync.state, 'ready');
         assert.equal((await call('is_compiling')).value, false);
         assert.deepEqual((await call('get_compile_errors')).value, []);

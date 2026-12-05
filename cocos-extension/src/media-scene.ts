@@ -1,5 +1,5 @@
 /// <reference types="@cocos/creator-types/engine" />
-import type { Animation, AnimationClip, Component, EffectAsset, EventHandler, Material, Node, ParticleSystem, ParticleSystem2D, Renderer } from 'cc';
+import type { Animation, AnimationClip, Asset, Component, EffectAsset, EventHandler, Material, Node, ParticleSystem, ParticleSystem2D, Renderer } from 'cc';
 import { CommandError } from './command-error';
 import type { Args } from './editor-commands';
 import { invalid, scalar, token } from './media-support';
@@ -59,10 +59,12 @@ function clipDTO(clip: AnimationClip, animation?: Animation) {
         time: state?.time ?? 0, playback_speed: state?.speed ?? clip.speed };
 }
 
-export async function nativeAsset<T>(cc: Engine, uuid: unknown, type: new (...args: never[]) => T, reloadAsset = false): Promise<T> {
+export async function nativeAsset<T extends Asset>(
+    cc: Engine, uuid: unknown, type: new (...args: never[]) => T, options: { reloadAsset?: boolean; maxRetryCount?: number } = {},
+): Promise<T> {
     if (typeof uuid !== 'string' || !uuid) invalid('Use an Asset DB UUID');
     return new Promise((resolve, reject) => {
-        cc.assetManager.loadAny({ uuid }, { reloadAsset }, (error, asset) => {
+        cc.assetManager.loadAny({ uuid }, options, (error, asset) => {
             if (error || !(asset instanceof type)) {
                 reject(new CommandError('editor_error', `Creator could not load ${uuid} as ${type.name}`));
             } else {
@@ -72,8 +74,11 @@ export async function nativeAsset<T>(cc: Engine, uuid: unknown, type: new (...ar
     });
 }
 
-function currentClip(clip: AnimationClip, cc: Engine) {
-    return clip.uuid ? nativeAsset(cc, clip.uuid, cc.AnimationClip, true) : clip;
+async function currentClip(clip: AnimationClip, cc: Engine) {
+    if (!clip.uuid) return clip;
+    const loaded = await nativeAsset(cc, clip.uuid, cc.AnimationClip, { reloadAsset: true, maxRetryCount: 1 });
+    if (loaded.uuid !== clip.uuid) throw new CommandError('editor_error', 'Creator loaded a different animation clip');
+    return loaded;
 }
 
 function materialFromNode(node: Node, slot: number, cc: Engine) {
@@ -197,7 +202,7 @@ export async function mediaSceneCommand(root: Node, command: string, args: Args)
             return { uuid: effect.uuid, name: effect.name };
         }
         case 'media:material':
-            return materialDTO(await nativeAsset(cc, args.uuid, cc.Material, true), cc);
+            return materialDTO(await nativeAsset(cc, args.uuid, cc.Material, { reloadAsset: true }), cc);
         case 'media:target':
             return bindingTarget(root, args, cc);
     }

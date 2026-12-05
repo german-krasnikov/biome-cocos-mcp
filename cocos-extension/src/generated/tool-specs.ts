@@ -570,7 +570,7 @@ export const TOOL_SPECS = {
     "args": {},
     "contract": "compile_system.is_compiling"
   },
-  "sync_cocos": {
+  "sync_compilation": {
     "category": "EDITOR",
     "effect": "RW",
     "needs_scene": false,
@@ -2048,6 +2048,9 @@ export const TOOL_SPECS = {
   }
 } as const;
 export type ToolName = keyof typeof TOOL_SPECS;
+export const RETIRED_TOOL_NAMES: Readonly<Record<string, ToolName>> = {
+  "sync_cocos": "sync_compilation"
+};
 export const TOOL_DOMAINS = {
   "get_editor_status": "cocos",
   "get_scene_tree": "cocos",
@@ -2093,7 +2096,7 @@ export const TOOL_DOMAINS = {
   "pause_play_mode": "editor",
   "get_compile_errors": "editor",
   "is_compiling": "editor",
-  "sync_cocos": "editor",
+  "sync_compilation": "editor",
   "screenshot": "editor",
   "screenshot_game": "editor",
   "get_mcp_port": "editor",

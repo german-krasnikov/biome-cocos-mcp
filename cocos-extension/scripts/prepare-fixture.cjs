@@ -8,8 +8,14 @@ async function prepare(destination, world, wide) {
     const project = resolve(destination);
     await mkdir(project);
     await cp(join(source, 'assets'), join(project, 'assets'), { recursive: true, errorOnExist: true });
-    if (!world) await cp(join(__dirname, '../../tests/fixtures/scene-verification'), join(project, 'biome-mcp-verification'),
-        { recursive: true, errorOnExist: true });
+    if (!world) {
+        await cp(join(__dirname, '../../tests/fixtures/scene-verification'), join(project, 'biome-mcp-verification'),
+            { recursive: true, errorOnExist: true });
+        const profile = join(project, 'profiles', 'v2', 'packages');
+        await mkdir(profile, { recursive: true });
+        // Keep Creator's native scene clock running while the playback test waits over stdio.
+        await writeFile(join(profile, 'scene.json'), JSON.stringify({ __version__: '1.0.3', scene: { tick: true } }) + '\n');
+    }
     for (const file of ['package.json', 'tsconfig.json']) await cp(join(source, file), join(project, file));
     await mkdir(join(project, 'extensions'));
     await symlink(extension, join(project, 'extensions', 'biome-mcp'), 'junction');

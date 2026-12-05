@@ -18,7 +18,7 @@ NODE = os.environ.get("BIOME_NODE", "node")
 PYTHON = ROOT / "server/src/cocos_mcp/tools"
 TYPESCRIPT = ROOT / "cocos-extension/src/generated"
 sys.path.insert(0, str(ROOT.parent / "biome-game-engine-core-mcp/dsl"))
-from product_codegen import content_lock, emit, read_tool_catalog, run_project
+from product_codegen import content_lock, emit, read_tool_catalog, retired_public_names, run_project
 
 NO_DEFAULT = object()
 HEADER = "Generated from the Biome TOOL catalogs. Do not edit."
@@ -154,6 +154,8 @@ def main() -> int:
         TYPESCRIPT / "tool-specs.ts": (
             f"// {HEADER}\n\nexport const TOOL_SPECS = {json.dumps(specs, indent=2)} as const;\n"
             "export type ToolName = keyof typeof TOOL_SPECS;\n"
+            f"export const RETIRED_TOOL_NAMES: Readonly<Record<string, ToolName>> = "
+            f"{json.dumps(retired_public_names('cocos'), indent=2)};\n"
             f"export const TOOL_DOMAINS = {json.dumps(domains, indent=2)} as const;\n"
         ),
     }

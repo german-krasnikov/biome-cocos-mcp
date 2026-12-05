@@ -220,7 +220,7 @@ TOOL is_compiling EDITOR RO "Determine whether Creator is compiling project scri
   FUNC is_compiling
 END
 
-TOOL sync_cocos EDITOR RW "Refresh project assets and wait for Creator script compilation to settle."
+TOOL sync_compilation EDITOR RW "Refresh project assets and wait for Creator script compilation to settle."
   FORWARD
   LEVEL ALWAYS
   IFACE compile_system

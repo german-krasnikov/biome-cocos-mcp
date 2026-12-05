@@ -548,8 +548,8 @@ def register_editor(mcp, bridge) -> None:
             openWorldHint=False,
         ),
     )
-    async def sync_cocos(*, timeout: Annotated[StrictFloat, Field(description='Maximum wait in seconds')] = 15.0) -> ToolResult:
-        return await call_editor(bridge, 'sync_cocos', {'timeout': timeout})
+    async def sync_compilation(*, timeout: Annotated[StrictFloat, Field(description='Maximum wait in seconds')] = 15.0) -> ToolResult:
+        return await call_editor(bridge, 'sync_compilation', {'timeout': timeout})
 
     @mcp.tool(
         description='Capture PNG image data of the Creator scene viewport.',

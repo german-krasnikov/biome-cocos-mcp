@@ -169,7 +169,7 @@ export function runtimeHandlers(request: Request, work?: WorkContext) {
         },
         async get_compile_errors() { return compileErrors(); },
         async is_compiling() { return compileStatus().compiling; },
-        async sync_cocos({ timeout }: Args) {
+        async sync_compilation({ timeout }: Args) {
             if (typeof timeout !== 'number' || !Number.isFinite(timeout) || timeout < 1 || timeout > 15) {
                 throw new CommandError('invalid_argument', 'Choose a compilation wait from 1 to 15 seconds');
             }

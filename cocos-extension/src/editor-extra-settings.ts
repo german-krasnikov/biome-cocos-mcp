@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import type { Args } from './editor-commands';
 import { CommandError } from './command-error';
 import type { WorkContext } from './editor-work';
-import { TOOL_SPECS, type ToolName } from './generated/tool-specs';
+import { RETIRED_TOOL_NAMES, TOOL_SPECS, type ToolName } from './generated/tool-specs';
 import { EDITOR_POLICY } from './generated/editor-policy';
 
 const { policy } = require('./generated/access/access') as typeof import('./generated/access/access.mjs');
@@ -99,7 +99,11 @@ async function readSettings(): Promise<Settings> {
         settings.preset = preset.name;
     }
     if (parsed.overrides && typeof parsed.overrides === 'object') {
-        for (const [name, value] of Object.entries(parsed.overrides)) {
+        for (const [storedName, value] of Object.entries(parsed.overrides)) {
+            const previous = Object.hasOwnProperty.call(RETIRED_TOOL_NAMES, storedName);
+            const name = previous ? RETIRED_TOOL_NAMES[storedName] : storedName;
+            if (previous && Object.hasOwnProperty.call(parsed.overrides, name)
+                && typeof parsed.overrides[name] === 'boolean') continue;
             if (typeof value === 'boolean' && Object.hasOwnProperty.call(TOOL_SPECS, name) && !recovery(name)) {
                 settings.overrides.set(name as ToolName, value);
             }

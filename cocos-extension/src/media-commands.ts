@@ -312,10 +312,13 @@ export function mediaCommands(request: Request, scene: SceneRequest, work?: Work
         },
         async create_animation_clip({ path, name }: Args) {
             const url = assetUrl(path, '.anim');
-            return sdk.create(url, CLIP, emptyClip(conventionalName(url, '.anim', name)));
+            const clip = await sdk.create(url, CLIP, emptyClip(conventionalName(url, '.anim', name)));
+            await sdk.confirmImport(clip, true);
+            return clip;
         },
         async attach_animation_clip({ object_path, path, make_default }: Args) {
             const asset = await sdk.asset(path, CLIP);
+            await sdk.confirmImport(asset);
             const node = await sdk.locate(object_path, true);
             const before = await animationBinding(node.uuid);
             const comp = sdk.component(node, before.component.uuid);
@@ -355,7 +358,7 @@ export function mediaCommands(request: Request, scene: SceneRequest, work?: Work
                 default:
                     invalid('Supported clip properties are speed, sample and wrap_mode');
             }
-            await sdk.save(asset, document);
+            await sdk.confirmImport(await sdk.save(asset, document), true);
             return { uuid: asset.uuid, property: prop, value };
         },
         async get_particle_system({ object_path }: Args) {
@@ -386,13 +389,13 @@ export function mediaCommands(request: Request, scene: SceneRequest, work?: Work
             const { asset, timeline } = await defaultTimeline(object_path);
             const binding = await sdk.engine('timeline_binding', { location: object_path, track_type, target }) as Parameters<typeof timeline.add>[1];
             const result = timeline.add(track_type, binding);
-            await sdk.save(asset, timeline.objects);
+            await sdk.confirmImport(await sdk.save(asset, timeline.objects), true);
             return result;
         },
         async set_keyframe({ object_path, track, time, value }: Args) {
             const { asset, timeline } = await defaultTimeline(object_path);
             const result = timeline.set(track, time, value);
-            await sdk.save(asset, timeline.objects);
+            await sdk.confirmImport(await sdk.save(asset, timeline.objects), true);
             return result;
         },
         async get_keyframes({ object_path, track }: Args) {
@@ -401,7 +404,7 @@ export function mediaCommands(request: Request, scene: SceneRequest, work?: Work
         async remove_track({ object_path, track }: Args) {
             const { asset, timeline } = await defaultTimeline(object_path);
             const result = timeline.remove(track);
-            await sdk.save(asset, timeline.objects);
+            await sdk.confirmImport(await sdk.save(asset, timeline.objects), true);
             return result;
         },
         async play_timeline({ object_path, from_time }: Args) {

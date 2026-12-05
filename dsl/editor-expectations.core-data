@@ -29,7 +29,7 @@ TOOL {id: get_play_state effect: RO args: []}
 TOOL {id: pause_play_mode effect: RW_IDEM args: [{name: paused type: bool default: true}]}
 TOOL {id: get_compile_errors effect: RO args: []}
 TOOL {id: is_compiling effect: RO args: []}
-TOOL {id: sync_cocos effect: RW args: [{name: timeout type: float default: 15.0}]}
+TOOL {id: sync_compilation effect: RW args: [{name: timeout type: float default: 15.0}]}
 TOOL {id: screenshot effect: RO args: []}
 TOOL {id: screenshot_game effect: RO args: []}
 TOOL {id: get_mcp_port effect: RO args: []}

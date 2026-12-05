@@ -62,7 +62,7 @@ Generated from the Biome TOOL definitions. The CLI lists the same tools with `co
 | `set_mcp_security_level(level: string)` | EDITOR | RW_IDEM | Set the project MCP tool access level. | editor_settings.set_security_level |
 | `set_mcp_tool_enabled(tool_name: string, enabled: bool)` | EDITOR | RW_IDEM | Set a project MCP tool enable override. | editor_settings.set_tool_enabled |
 | `set_project_setting(key: string, value: any)` | EDITOR | RW_IDEM | Change a Creator project setting. | project_settings.set_setting |
-| `sync_cocos(timeout: float = 15.0)` | EDITOR | RW | Refresh project assets and wait for Creator script compilation to settle. | compile_system.sync |
+| `sync_compilation(timeout: float = 15.0)` | EDITOR | RW | Refresh project assets and wait for Creator script compilation to settle. | compile_system.sync |
 | `undo()` | EDITOR | RW | Undo one edit in the active Creator scene. | editor_ops.undo |
 | `assign_material(object_path: string, material_path: string, slot: int = 0)` | MATERIALS | RW_IDEM | Assign an asset to an existing renderer slot. | material_system.assign_material |
 | `create_material(path: string, shader: string = "builtin-standard")` | MATERIALS | RW | Create a native Material asset with a built-in or project effect. | material_system.create_material |

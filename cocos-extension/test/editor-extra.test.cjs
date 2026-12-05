@@ -51,3 +51,22 @@ test('console marks and compilation diagnostics use native entries and events', 
     assert.deepEqual((await compileErrors()).map((log) => log.message), ['SyntaxError: Unexpected token (1:6)']);
     assert.equal((await handlers.get_console_logs_since({ mark_id: mark }))[0].level, 'error');
 });
+
+test('stored overrides follow the canonical command and the public lookup rejects the old name', async (context) => {
+    const { settingsHandlers } = require('../dist/editor-extra-settings.js');
+    const project = await fs.mkdtemp(join(os.tmpdir(), 'biome-stored-names-'));
+    global.Editor = { Project: { path: project } };
+    context.after(async () => { delete global.Editor; await fs.rm(project, { recursive: true, force: true }); });
+    const path = join(project, '.biome-mcp-settings.json');
+    await fs.writeFile(path, JSON.stringify({ overrides: { sync_cocos: false } }));
+    const settings = settingsHandlers();
+    const tool = { tool_name: 'sync_compilation' };
+    assert.equal(await settings.is_mcp_tool_enabled(tool), false);
+    await assert.rejects(settings.is_mcp_tool_enabled({ tool_name: 'sync_cocos' }), { code: 'invalid_argument' });
+    await fs.writeFile(path, JSON.stringify({ overrides: { sync_cocos: false, sync_compilation: 'bad' } }));
+    assert.equal(await settings.is_mcp_tool_enabled(tool), false);
+    await fs.writeFile(path, JSON.stringify({ overrides: { sync_compilation: true, sync_cocos: false } }));
+    assert.equal(await settings.is_mcp_tool_enabled(tool), true);
+    await settings.set_mcp_tool_enabled({ ...tool, enabled: false });
+    assert.deepEqual(JSON.parse(await fs.readFile(path)).overrides, { sync_compilation: false });
+});

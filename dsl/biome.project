@@ -1,5 +1,5 @@
 TOOLCHAIN 3f74e7c491fd988029e712ba03f0ee6e3186adbe
-CONSTRUCTS EXT ../../biome-game-engine-core-mcp/dsl/constructs AT 8eabd986fb9fe2818153b8f929fd494c5a5d89cc
+CONSTRUCTS EXT ../../biome-game-engine-core-mcp/dsl/constructs AT 58205115a5029a3a35aae7c90d4fb3168dfe388e
 
 GENERATE access logic generate --source {dir}/access.logic --contract {dir}/access.contract --out {dir}/../cocos-extension/src/generated/access --standalone --compact
 GENERATE py-access logic generate --source {dir}/access.logic --contract {dir}/access.contract --target "py {dir}/../server/src/cocos_mcp/generated/access_policy.py" --standalone

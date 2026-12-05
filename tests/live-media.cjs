@@ -108,8 +108,11 @@ async function mediaAcceptance(bridge) {
         assert.equal(inProgress.playing, true);
         assert.equal(inProgress.playback_speed, 0.5);
         assert.equal((await call('stop_animation', { object_path })).playing, false);
+        // Keep the native pose near the midpoint between separate MCP round trips.
+        await call('set_animation_property', { object_path, name, prop: 'speed', value: 0.1 });
         const timeline = await call('play_timeline', { object_path, from_time: 1 });
         assert.ok(timeline.playing);
+        assert.ok(Math.abs(timeline.playback_speed - 0.1) < 1e-6);
         const sampled = (await call('get_node_properties', { node_uuid: object_path })).position;
         assert.ok(sampled.x > 0.5 && sampled.x < 1.5, 'Native clip interpolated the position');
         const deadline = Date.now() + 1000;

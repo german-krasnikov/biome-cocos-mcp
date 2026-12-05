@@ -47,7 +47,9 @@ printf '%s\n' "$PROJECT"
 open -na "$CREATOR_APP" --args --project "$PROJECT"
 ```
 
-Open `Main.scene` and wait for **Scene ready** in **Extension → Biome MCP → Status**. Keep the extension build fixed and the fixture free of manual edits throughout acceptance. The scripts change and save scenes in this copy.
+Open `Main.scene` and wait for **Scene ready** in **Extension → Biome MCP → Status**. The fixture enables Creator 3.8.8's Laboratory preference **Keep scene is mainloop running** so the native animation clock advances while the editor is idle. If reusing an older disposable copy, enable that preference before the run. Keep the extension build fixed and the fixture free of manual edits throughout acceptance. The scripts change and save scenes in this copy.
+
+On a cold launch, you can start and stop Creator's Game View before running acceptance. Wait for the preview to render before stopping it so the tests can exercise a ready preview.
 
 Run the probe and validate its JSON report with `jq`. Both loaded build IDs must match the compiled artifact and `scene_ready` must be true before continuing.
 

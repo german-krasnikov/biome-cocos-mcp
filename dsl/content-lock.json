@@ -4,13 +4,13 @@
     "dsl/access.contract": "sha256:8c82ceb9698919d148cf41495c7ee0a2461b7a64fd1878083fbe471a17872585",
     "dsl/access.logic": "sha256:9c20f87f51374d1118528cfad7937053fbf6285473118822972ba9bafdbf6eb1",
     "dsl/batch-properties.core-data": "sha256:fdc520b9522feb42f580122571beb62554a3648b4437fe42d496f0cc708dfd1d",
-    "dsl/biome.project": "sha256:8e06622a9250585a78cdd6b8f4ff77a1359461c96d5c13b5c4f29cef62c34b9a",
+    "dsl/biome.project": "sha256:5840d781c48105df925808d729021184612c6360111da37f3c1e20b198fcf26e",
     "dsl/cocos-tool-expectations.core-data": "sha256:a7b33e4ae3f0e9dfedf1cca22ec23a750344a84b657b8bc6a48b11aff887ea6b",
     "dsl/cocos-tools.biome": "sha256:faf36ed7964c78a89d82ba74c64a83d73f50fa8ba39706be584682bdfda7eb69",
-    "dsl/editor-expectations.core-data": "sha256:f5975b608492f45a6528dc62753428160a1efb73429894ce083d8f5e43a6a97f",
+    "dsl/editor-expectations.core-data": "sha256:32776da800ebf26b7a281a21d11a4fec3558437aa6b268f4b7799818f4d7f928",
     "dsl/editor-policy.core-data": "sha256:c2fc257ce407ea007f3bc70a175205f3f88bbbc94affff24d3f69a230e164167",
-    "dsl/editor-tools.biome": "sha256:a9038ca7a749136185aba3c82a11c63a2932a511c8341116f9f43a94a8ba4a3a",
-    "dsl/generate.py": "sha256:63af3bb856fb3890171daa1397da594678d899bd417c4c0fc2d2cdd07a374910",
+    "dsl/editor-tools.biome": "sha256:3f6ee620a6dff25a0b009cc500568839156d3456e3b30adcf9cfe9d7196e1921",
+    "dsl/generate.py": "sha256:f0cdacb6e09f7cdd4798acebbba1b491b9f67fd583df4266caa18443dae0ab43",
     "dsl/media-expectations.core-data": "sha256:0e1a3c1243361a94372415534e9690a4c47f6e3039cce7ec7fd5db778bf3b9b6",
     "dsl/media-tools.biome": "sha256:e9595fb6bb87890fb9ba5323aca082ad5d37703420c9dc1bde57fcc86ed199ec",
     "dsl/project.lock": "sha256:1f44046f27d209cd6624662f931950b57ddb53dc4a180cb533a572122873c012",
@@ -26,9 +26,9 @@
     "cocos-extension/src/generated/access/access.mjs": "sha256:a33e0df7adebaf48cb074172a2c4c90a8bc4376ed9c9bdff624994ea989b7f03",
     "cocos-extension/src/generated/batch-properties.ts": "sha256:89d8df1a0e6deb9c3a7668a82f33f33f781a1c09162f1feabe1979220f500b82",
     "cocos-extension/src/generated/editor-policy.ts": "sha256:c9813008bd924a2733f86975d8b51b682e6b23d8b83e8c7f03f3a27c767087dc",
-    "cocos-extension/src/generated/tool-specs.ts": "sha256:73d2ec345702e6925de400609a430c673b25c080f55d0cc67dd33e64d284be22",
-    "docs/tools.md": "sha256:2338c7e374206f03e148d1b5fc73c5f56a021dff61ea3e6ccec9ff7044d90e6e",
-    "server/src/cocos_mcp/tools/_generated_catalog.py": "sha256:13964326faa05ed7c7e2d00e4a0e2105c3ec3ac0b07600e76af32ea8cbabd939",
-    "server/src/cocos_mcp/tools/_generated_server.py": "sha256:a959431e770d05dc7168381d22ce973ff2ebe300bb359ee6a7b59f36d39f0e93"
+    "cocos-extension/src/generated/tool-specs.ts": "sha256:91d982ecf25ba89061da649a4dda735e3a2fbc19e4e61abb1601fb4c88a84e4d",
+    "docs/tools.md": "sha256:9ba278cfdc5bc61f1b09292a89d426f6e5b1a60d1008aec201d028c3472f2617",
+    "server/src/cocos_mcp/tools/_generated_catalog.py": "sha256:a6d4c96ef495d25d7127563dd9cafac05f25f9d9ca0c266adea99d621ec275ab",
+    "server/src/cocos_mcp/tools/_generated_server.py": "sha256:b78496d5b4439a74ec36fb3e6ffccf972319c6f4d6641a0b61c506d2d65a8a93"
   }
 }
