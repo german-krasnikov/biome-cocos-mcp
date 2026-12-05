@@ -30,11 +30,11 @@ uv run --project server pytest server/tests -m 'not live' -q
 python3 dsl/generate.py --check
 ```
 
-The unit run passed 23 Python tests and 41 Node tests. `python3 dsl/generate.py --check` checks the locked generated outputs, including the policy compiled from `access.logic`, and the tool expectations. Run the same command without `--check` to regenerate the outputs after editing the DSL sources.
+On December 5, 2026, the unit run passed 28 Python tests (one live test deselected) and 53 Node tests. `python3 dsl/generate.py --check` checks the locked generated outputs, including the policy compiled from `access.logic`, and the tool expectations. Run the same command without `--check` to regenerate the outputs after editing the DSL sources.
 
 ## Browser engine
 
-Browser acceptance passed against the Creator 3.8.8 runtime. At depth 3 the `Main` fixture returned 4 nodes in 459 UTF-8 bytes. The capacity case returned 1,000 nodes, including the root, in 70,262 UTF-8 bytes and reported truncation. [Browser acceptance commands](../tests/engine-runtime/README.md)
+On December 5, 2026, browser acceptance passed against the Creator 3.8.8 runtime. At depth 3 the `Main` fixture returned 4 nodes in 459 UTF-8 bytes. The capacity case returned 1,000 nodes, including the root, in 70,151 UTF-8 bytes and reported truncation. [Browser acceptance commands](../tests/engine-runtime/README.md)
 
 ## Native Creator and MCP stdio
 
