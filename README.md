@@ -108,3 +108,7 @@ are the examples for testing MCP against a native scene.
   native 3D tools.
 - [Verification guide](docs/verification.md) — tests, native acceptance, and DSL
   development setup.
+
+## License
+
+The first-party code and documentation are licensed under the [MIT License](LICENSE).

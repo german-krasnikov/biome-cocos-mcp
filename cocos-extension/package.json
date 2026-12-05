@@ -1,6 +1,7 @@
 {
   "name": "biome-mcp",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Biome MCP bridge for Cocos Creator",
   "package_version": 2,
   "editor": ">=3.8.8 <3.9.0",
