@@ -5,6 +5,8 @@ Find nodes by UUID, make scene edits through Creator, control preview, and
 verify the result without leaving the editor. A Python stdio server talks to
 the Creator extension through a local TCP bridge.
 
+[Published documentation](https://german-krasnikov.github.io/biome-cocos-mcp/)
+
 ## Quickstart
 
 Read the node tree from a disposable copy of the bundled `Main.scene`. The

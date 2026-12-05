@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-site_dir="$1"
+site_dir="${1:-site}"
+python3 .github/scripts/build_docs.py "$site_dir"
 gallery_url="https://german-krasnikov.github.io/biome-html/cocos/"
 mkdir -p "$site_dir/html"
 
@@ -25,7 +26,8 @@ write_redirect() {
 HTML
 }
 
-write_redirect index.html "$gallery_url"
 write_redirect html/index.html "$gallery_url"
 write_redirect html/cocos-meow.html "${gallery_url}cocos-meow.html"
 write_redirect html/cocos-mini-2048.html "${gallery_url}cocos-mini-2048.html"
+
+python3 .github/scripts/check_docs.py "$site_dir"
