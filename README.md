@@ -1,9 +1,8 @@
 # Biome Cocos MCP
 
-Inspect native Cocos Creator scenes and assets from a terminal or MCP client.
-Find nodes by UUID, make scene edits through Creator, control preview, and
-verify the result without leaving the editor. A Python stdio server talks to
-the Creator extension through a local TCP bridge.
+Read native Cocos Creator scenes and assets from the terminal. The quickstart
+uses the bundled scene to find nodes without editing the project. The Python
+CLI talks to the Creator extension through a local TCP bridge.
 
 [Published documentation](https://german-krasnikov.github.io/biome-cocos-mcp/)
 
@@ -18,16 +17,14 @@ and [`biome-mcp`](https://github.com/german-krasnikov/biome-mcp)).
 
 ```sh
 uv sync --project server --locked --no-dev
-uv run --project server --locked --no-dev cocos-mcp describe get_scene_tree
-
 (cd cocos-extension && npm ci && npm run build)
 RUN_DIR="$(mktemp -d)"
 PROJECT="$(node cocos-extension/scripts/prepare-fixture.cjs "$RUN_DIR/project")"
 printf '%s\n' "$PROJECT"
 ```
 
-The `describe` command works without Creator. The fixture script prints the
-path of the copy and links the built extension into it. Add that folder in
+The fixture script prints the path of the copy and links the built extension
+into it. Add that folder in
 the Creator Dashboard, or use the macOS command below with your own app path.
 
 ```sh
@@ -42,13 +39,37 @@ Then run these in the same terminal.
 
 ```sh
 export COCOS_MCP_PROJECT_PATH="$PROJECT"
-uv run --project server --locked --no-dev cocos-mcp doctor
-uv run --project server --locked --no-dev cocos-mcp tree --depth 2 --limit 20 --ids
+server/.venv/bin/cocos-mcp tree --depth 2 --limit 20 --no-ids
 ```
 
-Look for `"state": "Up"` and `"scene_ready": true` from the doctor. The tree
-shows native node names and IDs, including `FixtureParent`. Neither command
-edits the scene.
+```text
+Main
+  FixtureParent
+    Twin
+  Twin
+```
+
+This read does not edit the scene. The two `Twin` nodes have different paths.
+If the CLI cannot connect, run `server/.venv/bin/cocos-mcp doctor` and check for
+`"state": "Up"` and `"scene_ready": true`.
+
+<details>
+<summary>Watch five CLI tasks in the terminal</summary>
+
+![Animated terminal replay of five verified tasks](docs/assets/cli-terminal.svg)
+
+</details>
+
+<details>
+<summary>Watch the illustrative Claude Desktop-style replay</summary>
+
+Illustrative conversation using captured MCP tool results, not a screenshot or a recorded Claude conversation.
+
+![Illustrative Claude Desktop-style replay](docs/assets/cli-claude.svg)
+
+</details>
+
+[Five tasks with copyable commands and actual output](docs/cli-examples.md)
 
 ## Use your own project
 
