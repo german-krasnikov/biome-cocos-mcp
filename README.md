@@ -1,10 +1,10 @@
 # Biome Cocos MCP
 
-Rename live Cocos Creator nodes and verify their scene paths.
+Build and position a live Cocos Creator checkpoint, then verify its scene state.
 
 ![Claude Code-style workflow replay](docs/assets/cli-claude-code.svg)
 
-Illustrated Claude Code workflow based on verified CLI results. Prompts are paraphrased. The [captured commands and output](docs/cli-examples.md#captured-claude-code-bash-calls) are below the previews.
+Illustrated from an actual Claude Code session. The [recorded requests and CLI results](docs/cli-examples.md#recorded-workflow) are below the previews.
 
 ![Illustrative Claude Desktop-style replay](docs/assets/cli-claude.svg)
 

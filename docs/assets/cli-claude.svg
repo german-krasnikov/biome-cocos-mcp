@@ -37,76 +37,76 @@
  <g class="question1">
  <rect x="39" y="48" width="361" height="72" rx="17" fill="#f0dbc8"/>
  <text x="51" y="67" fill="#654d3c" class="role" font-size="12" font-weight="750">You</text>
- <text x="51" y="88" fill="#503527" class="u1" font-size="19" font-weight="500">Rename FixtureParent to</text><text x="51" y="112" fill="#503527" class="u1" font-size="19" font-weight="500">DemoAnchor.</text>
+ <text x="51" y="88" fill="#503527" class="u1" font-size="19" font-weight="500">Add a checkpoint under</text><text x="51" y="112" fill="#503527" class="u1" font-size="19" font-weight="500">FixtureParent.</text>
  </g>
  <g class="outcome1">
  <rect x="16" y="126" width="384" height="102" rx="12" fill="#fff9f3"/>
  <text x="27" y="147" fill="#654d3c" class="role" font-size="12" font-weight="700">Assistant · verified result</text>
- <text x="27" y="171" fill="#3b281d" class="answer1" font-size="19" font-weight="500">Renamed the parent in the open</text><text x="27" y="195" fill="#3b281d" class="answer1" font-size="19" font-weight="500">scene.</text>
+ <text x="27" y="171" fill="#3b281d" class="answer1" font-size="19" font-weight="500">Added Checkpoint under</text><text x="27" y="195" fill="#3b281d" class="answer1" font-size="19" font-weight="500">FixtureParent.</text>
  </g>
  <g class="delta1">
  <path d="M27 205h362" stroke="#d3baa4" stroke-opacity=".44"/>
- <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">FixtureParent → DemoAnchor</text>
+ <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">FixtureParent → Checkpoint</text>
  </g></g><g class="frame f2">
  <text x="366" y="25" fill="#654d3c" class="counter" font-size="13" font-weight="650">2/5</text>
  <g class="question2">
  <rect x="39" y="48" width="361" height="72" rx="17" fill="#f0dbc8"/>
  <text x="51" y="67" fill="#654d3c" class="role" font-size="12" font-weight="750">You</text>
- <text x="51" y="88" fill="#503527" class="u2" font-size="19" font-weight="500">Show me its new path.</text>
+ <text x="51" y="88" fill="#503527" class="u2" font-size="19" font-weight="500">Move it to (120, 40, 0).</text>
  </g>
  <g class="outcome2">
  <rect x="16" y="126" width="384" height="102" rx="12" fill="#fff9f3"/>
  <text x="27" y="147" fill="#654d3c" class="role" font-size="12" font-weight="700">Assistant · verified result</text>
- <text x="27" y="171" fill="#3b281d" class="answer2" font-size="19" font-weight="500">The lookup found DemoAnchor.</text>
+ <text x="27" y="171" fill="#3b281d" class="answer2" font-size="19" font-weight="500">Moved the checkpoint in local space.</text>
  </g>
  <g class="delta2">
  <path d="M27 205h362" stroke="#d3baa4" stroke-opacity=".44"/>
- <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">Path: DemoAnchor</text>
+ <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">Position: (120, 40, 0)</text>
  </g></g><g class="frame f3">
  <text x="366" y="25" fill="#654d3c" class="counter" font-size="13" font-weight="650">3/5</text>
  <g class="question3">
  <rect x="39" y="48" width="361" height="72" rx="17" fill="#f0dbc8"/>
  <text x="51" y="67" fill="#654d3c" class="role" font-size="12" font-weight="750">You</text>
- <text x="51" y="88" fill="#503527" class="u3" font-size="19" font-weight="500">Were there two nodes named Twin?</text>
+ <text x="51" y="88" fill="#503527" class="u3" font-size="19" font-weight="500">Rotate it 30 degrees around Z.</text>
  </g>
  <g class="outcome3">
  <rect x="16" y="126" width="384" height="102" rx="12" fill="#fff9f3"/>
  <text x="27" y="147" fill="#654d3c" class="role" font-size="12" font-weight="700">Assistant · verified result</text>
- <text x="27" y="171" fill="#3b281d" class="answer3" font-size="19" font-weight="500">Yes. The captured lookup found two</text><text x="27" y="195" fill="#3b281d" class="answer3" font-size="19" font-weight="500">distinct paths.</text>
+ <text x="27" y="171" fill="#3b281d" class="answer3" font-size="19" font-weight="500">Rotated the checkpoint around Z.</text>
  </g>
  <g class="delta3">
  <path d="M27 205h362" stroke="#d3baa4" stroke-opacity=".44"/>
- <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">One nested, one at the root</text>
+ <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">Z rotation: 30°</text>
  </g></g><g class="frame f4">
  <text x="366" y="25" fill="#654d3c" class="counter" font-size="13" font-weight="650">4/5</text>
  <g class="question4">
  <rect x="39" y="48" width="361" height="72" rx="17" fill="#f0dbc8"/>
  <text x="51" y="67" fill="#654d3c" class="role" font-size="12" font-weight="750">You</text>
- <text x="51" y="88" fill="#503527" class="u4" font-size="19" font-weight="500">Which scene contains that</text><text x="51" y="112" fill="#503527" class="u4" font-size="19" font-weight="500">hierarchy?</text>
+ <text x="51" y="88" fill="#503527" class="u4" font-size="19" font-weight="500">Disable it until the level is</text><text x="51" y="112" fill="#503527" class="u4" font-size="19" font-weight="500">ready.</text>
  </g>
  <g class="outcome4">
  <rect x="16" y="126" width="384" height="102" rx="12" fill="#fff9f3"/>
  <text x="27" y="147" fill="#654d3c" class="role" font-size="12" font-weight="700">Assistant · verified result</text>
- <text x="27" y="171" fill="#3b281d" class="answer4" font-size="19" font-weight="500">The captured tree has Main at the</text><text x="27" y="195" fill="#3b281d" class="answer4" font-size="19" font-weight="500">root.</text>
+ <text x="27" y="171" fill="#3b281d" class="answer4" font-size="19" font-weight="500">The checkpoint is now inactive.</text>
  </g>
  <g class="delta4">
  <path d="M27 205h362" stroke="#d3baa4" stroke-opacity=".44"/>
- <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">Root: Main</text>
+ <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">Active: true → false</text>
  </g></g><g class="frame f5">
  <text x="366" y="25" fill="#654d3c" class="counter" font-size="13" font-weight="650">5/5</text>
  <g class="question5">
  <rect x="39" y="48" width="361" height="72" rx="17" fill="#f0dbc8"/>
  <text x="51" y="67" fill="#654d3c" class="role" font-size="12" font-weight="750">You</text>
- <text x="51" y="88" fill="#503527" class="u5" font-size="19" font-weight="500">Is Main.scene a scene asset?</text>
+ <text x="51" y="88" fill="#503527" class="u5" font-size="19" font-weight="500">Verify the checkpoint’s path,</text><text x="51" y="112" fill="#503527" class="u5" font-size="19" font-weight="500">layout, and active state.</text>
  </g>
  <g class="outcome5">
  <rect x="16" y="126" width="384" height="102" rx="12" fill="#fff9f3"/>
  <text x="27" y="147" fill="#654d3c" class="role" font-size="12" font-weight="700">Assistant · verified result</text>
- <text x="27" y="171" fill="#3b281d" class="answer5" font-size="19" font-weight="500">Creator indexed it as a scene asset.</text>
+ <text x="27" y="171" fill="#3b281d" class="answer5" font-size="19" font-weight="500">Path, transform, and inactive flag</text><text x="27" y="195" fill="#3b281d" class="answer5" font-size="19" font-weight="500">match.</text>
  </g>
  <g class="delta5">
  <path d="M27 205h362" stroke="#d3baa4" stroke-opacity=".44"/>
- <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">Main.scene · cc.SceneAsset</text>
+ <text x="27" y="222" fill="#ad6540" class="delta" font-size="15" font-weight="700">(120, 40, 0) · Z 30° · inactive</text>
  </g></g>
 </g>
 </svg>
