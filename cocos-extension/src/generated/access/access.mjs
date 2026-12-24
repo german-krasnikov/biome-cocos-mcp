@@ -1,5 +1,5 @@
 // Generated from dsl/access.logic
-// source-sha256=9c20f87f51374d1118528cfad7937053fbf6285473118822972ba9bafdbf6eb1
+// source-sha256=a6aed66d6e726bf1380b580ae380fecd11c9e0bdeac70ab2f482227d76d1e731
 // Edit the source, then run biome generate.
 
 function validateQueryValue(contract, value) {
