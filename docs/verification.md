@@ -25,7 +25,7 @@ Run from the repository root. The [runtime quickstart](../README.md#quickstart) 
 (cd ../biome-dsl/implementations/typescript && npm ci && npm run build)
 uv sync --project server --locked
 (cd cocos-extension && npm ci && npm run build)
-uv run --project server pytest server/tests -m 'not live' -q
+uv run --project server pytest server/tests -m 'not live' -q -n 3 --dist load
 (cd cocos-extension && npm test)
 python3 dsl/generate.py --check
 ```
@@ -67,7 +67,7 @@ BUILD_ID="$(node -p "require('./cocos-extension/dist/build-id.json').build_id")"
 Once that check passes, run the formal sequence in order. Run Python unit tests first, then native Creator acceptance, then live MCP stdio.
 
 ```sh
-uv run --project server pytest server/tests -m 'not live' -q &&
+uv run --project server pytest server/tests -m 'not live' -q -n 3 --dist load &&
 (cd cocos-extension && npm run acceptance -- --project "$PROJECT" --report "$RUN_DIR/native.json") &&
   jq -e '.outcome == "PASS" and (.successful_tools | length == 129)' "$RUN_DIR/native.json" &&
 COCOS_MCP_PROJECT_PATH="$PROJECT" \
